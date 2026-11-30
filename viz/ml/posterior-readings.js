@@ -9,6 +9,8 @@
 //   xLabel:    axis label (default 'θ')
 //   title:     caption above the plot (default 'Posterior Beta(a, b)')
 //   peakName:  word for the peak (default 'peak')
+//   verdict:   append "— kept" / "— dropped" to the labels, the reading of
+//              the keep-the-peak shortcut (default true)
 //
 // Steps: 0 the curve · 1 the peak (what the shortcut keeps) · 2 the mean and
 // the central 95% interval (what it drops). Axes are fixed across steps.
@@ -56,6 +58,7 @@ export async function mount(el, { d3, params, steps }) {
   const [a, b] = params.posterior ?? [4, 8]
   const prior = params.prior
   const peakName = params.peakName ?? 'peak'
+  const verdict = params.verdict ?? true
   const W = 720
   const H = 410
   const M = { top: 104, right: 34, bottom: 52, left: 56 }
@@ -115,8 +118,8 @@ export async function mount(el, { d3, params, steps }) {
       .attr('text-anchor', right ? 'end' : 'start').attr('fill', colour)
       .attr('font-size', 17).attr('font-weight', 'bold').text(text)
   }
-  label(peak, mode, M.top - 46, `${peakName} ${fmt(mode)} — kept`, NAVY)
-  label(spread, mean, M.top - 18, `mean ${fmt(mean)} · 95%: [${fmt(lo)}, ${fmt(hi)}] — dropped`, AMBER)
+  label(peak, mode, M.top - 46, `${peakName} ${fmt(mode)}${verdict ? ' — kept' : ''}`, NAVY)
+  label(spread, mean, M.top - 18, `mean ${fmt(mean)} · 95%: [${fmt(lo)}, ${fmt(hi)}]${verdict ? ' — dropped' : ''}`, AMBER)
 
   function render(step) {
     peak.attr('opacity', step >= 1 ? 1 : 0)

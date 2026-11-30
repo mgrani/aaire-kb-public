@@ -27,12 +27,13 @@ Probabilistic Machine Learning
 Prof. Dr. Michael Granitzer
 
 Notes:
-Seven exercises, pen and paper; a calculator helps for 6.B.1 and 6.C.3. 6.A
+Eight exercises, pen and paper; a calculator helps for 6.B.1 and 6.C.3. 6.A
 covers the confusion matrix, costs and precision under a changed base rate,
 and the Bayes error; 6.B error bars on a recall (standard error, Beta
 posterior, required test-set size, paired comparison of two models); 6.C cost
 thresholds, the effect of miscalibration, costs and prior as one threshold on
-the likelihood ratio (6.C.2, formerly 3.D.1), and log-loss versus Brier score; 6.D
+the likelihood ratio (6.C.2, formerly 3.D.1), log-loss versus Brier score, and the prior-odds correction of a model trained
+on a 50/50 sample (6.C.4, formerly 4.D.1); 6.D
 MAP as regularised ERM ($\lambda = \sigma^2/(n\tau^2)$) and which methods are
 ERM. Every number in the solutions was recomputed (numpy/scipy).
 
@@ -229,7 +230,7 @@ the old costs, letting through would cost €15.
 
 **4.** A score of 0.0099 means a true probability of about 0.005, so the rule
 checks transactions whose true $p$ is only half the break-even: too many
-checks. Either calibrate the scores (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>: reliability diagram on held-out
+checks. Either calibrate the scores (<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>: reliability diagram on held-out
 data, then refit) or, equivalently here, apply the threshold $2p^{\*} \approx 0.02$
 to the raw score. The cost rule needs **calibrated** probabilities.
 
@@ -315,6 +316,44 @@ so it prefers B. Brier is bounded and closer to a squared distance, so the one
 0.4 miss weighs more and it prefers A. Both log-loss and Brier are proper;
 with five cases, neither difference is meaningful — the error-bar lesson of
 6.B applies to these scores too.
+
+</div>
+
+
+
+
+--
+
+## Exercise 6.C.4: The Rebalanced Fraud Model
+
+A model is trained on a 50/50 sample; on real traffic fraud is **1 in 1,000**.
+Undersampling kept every fraud and a random share of legitimate cases.
+
+1. Use Bayes' theorem in odds form to show: real odds = model odds ×
+   $\frac{1/999}{1}$. Which assumption about $p(\mathbf{x} \mid y)$ do you need?
+2. Convert the scores $0.5$, $0.9$ and $0.99$ into real fraud probabilities.
+3. Blocking a legitimate card costs **€10**, missing a fraud **€500**. Above
+   which real probability should a card be blocked, and which **raw score** is
+   that?
+
+
+--
+
+## Exercise 6.C.4: The Rebalanced Fraud Model — Solution
+
+
+<div class="fragment">
+
+1. Posterior odds = $\frac{p(\mathbf{x} \mid \text{fraud})}{p(\mathbf{x} \mid \text{legit})}$ × prior odds.
+   Sampling that depends only on $y$ leaves $p(\mathbf{x} \mid y)$ unchanged, so
+   the likelihood ratio is the same in both worlds; only the prior odds change,
+   from $1$ (training) to $1/999$ (real).
+2. $0.5$: odds $1/999$, $p = 0.10\\%$. $0.9$: odds $9/999$, $p = 9/1008 \approx 0.89\\%$.
+   $0.99$: odds $99/999$, $p = 99/1098 \approx 9.0\\%$.
+3. Block if $500p > 10(1 - p)$, i.e. $p > \frac{10}{510} \approx 1.96\\%$
+   (real odds $> 0.02$). Raw odds $> 0.02 \cdot 999 = 19.98$, raw score
+   $> 19.98/20.98 \approx 0.95$. A threshold of 0.5 on the raw score would block
+   cards whose real risk is 0.1%.
 
 </div>
 

@@ -9,7 +9,7 @@
 //
 // params:
 //   view:    "bells" | "villa"            (default "bells")
-//   data:    [[m², k€], …]                 (default: 20 flats, fixed)
+//   data:    [[m², k€], …]                 (default: the five flats of L04, fixed)
 //   bellsAt: x positions of the bells      (default [50, 80, 110])
 //   query:   x of the extrapolation case   (default 600)
 //
@@ -25,11 +25,7 @@ const RULE = '#dde3ea'
 // url(#id) resolves to the first element with that id.
 let instances = 0
 
-const FLATS = [
-  [41, 124], [47, 176], [50, 165], [51, 199], [56, 212], [63, 228], [62, 178],
-  [71, 246], [75, 269], [78, 282], [81, 259], [85, 292], [89, 295], [94, 315],
-  [99, 368], [103, 343], [110, 381], [113, 409], [117, 393], [120, 412],
-]
+const FLATS = [[40, 170], [60, 200], [80, 290], [100, 340], [120, 400]]
 
 function fit(data) {
   const n = data.length
@@ -178,7 +174,7 @@ export async function mount(el, { d3, params, steps }) {
       lineG.attr('opacity', step >= 1 ? 1 : 0)
       bells.attr('opacity', step >= 2 ? 1 : 0)
       caption.text(step >= 2
-        ? `p(y | x) = N(ŵ₀ + ŵ₁x, σ̂²), σ̂ = ${Math.round(f.sigma)} k€ — the same bell at every x`
+        ? `p(y | x) = N(ŵ₀ + ŵ₁x, σ̂²), σ̂ = ${Math.round(f.sigma)} k€ at every x`
         : step >= 1
           ? `The fitted line ŷ = ${f.w0.toFixed(0)} + ${f.w1.toFixed(2)}·x`
           : `${data.length} flats, 40–120 m²`)

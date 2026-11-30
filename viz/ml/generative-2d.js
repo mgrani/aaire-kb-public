@@ -32,6 +32,9 @@
 //     With params.resample, a button replaces 10 rows by fresh draws from the
 //     same classes and refits: the boundary of the original table stays as a
 //     dashed line, so how much a model moves with the data can be seen.
+//     The true boundary — P(fraud | x) = 0.5 under the model that generated
+//     the table, with the true class share — is drawn as a grey dotted line,
+//     apart from the violet boundary of the fitted model (params.truth).
 //
 // params:
 //   view:      "rule" | "discriminative" | "generative" | "fit"
@@ -45,6 +48,7 @@
 //              show its own; later steps continue from it
 //   resample:  view "fit", one fraud pattern: show the "replace 10 rows" and
 //              "original table" buttons (default false)
+//   truth:     view "fit": draw the true boundary (default true)
 
 import { addControls, rng } from '../core/controls.js'
 
@@ -502,6 +506,22 @@ export async function mount(el, { d3, params, steps, isPrint }) {
     }
     const original = fitAll(rows)
     let fit = original
+    // the generating model: true means and covariances, true class share
+    const cov = ({ sd, rho }) => [[sd[0] ** 2, rho * sd[0] * sd[1]], [rho * sd[0] * sd[1], sd[1] ** 2]]
+    const TRUE = two
+      ? {
+          prior: (N_TWO.testing + N_TWO.large) / (N_TWO.honest + N_TWO.testing + N_TWO.large),
+          honest: [{ w: 1, mu: TWO.honest.mu, S: cov(TWO.honest) }],
+          fraud: ['testing', 'large'].map((z) => ({
+            w: N_TWO[z] / (N_TWO.testing + N_TWO.large), mu: TWO[z].mu, S: cov(TWO[z]),
+          })),
+        }
+      : {
+          prior: N_TRAIN.fraud / (N_TRAIN.fraud + N_TRAIN.honest),
+          honest: [{ w: 1, mu: DEFAULT.honest.mu, S: cov(DEFAULT.honest) }],
+          fraud: [{ w: 1, mu: DEFAULT.fraud.mu, S: cov(DEFAULT.fraud) }],
+        }
+    const showTruth = params.truth ?? true
     const ORDER = Object.keys(original.MODELS)
     // replace k random rows by fresh draws of the same class (table size and
     // class shares stay fixed); the count of replaced rows is shown
@@ -575,6 +595,11 @@ export async function mount(el, { d3, params, steps, isPrint }) {
           g.append('text').attr('x', sx(c.mu[0])).attr('y', sy(c.mu[1]) + 6).attr('text-anchor', 'middle')
             .attr('font-size', 18).attr('font-weight', 700).attr('fill', colour).text('×')
         }
+      }
+      if (showTruth) {
+        const truth = posterior(TRUE, TRUE.prior)
+        g.append('path').attr('d', levelPath(truth, sx, sy)).attr('fill', 'none').attr('stroke', GREY)
+          .attr('stroke-width', 2.5).attr('stroke-dasharray', '10 6')
       }
       if (replaced) {
         const before = posterior(original.MODELS[key], original.prior)
@@ -655,10 +680,16 @@ export async function mount(el, { d3, params, steps, isPrint }) {
       const y0 = two ? 258 : 296
       line(y0, `prior: the training share, ${Math.round(prior * 100)}% fraud`, { size: 14, colour: GREY })
       line(y0 + 24, '×  mean   —  1σ   - -  2σ', { size: 14, colour: GREY })
-      line(y0 + 46, 'violet: P(fraud | x) = 0.5', { size: 14, colour: VIOLET })
+      const NAME = { naive: 'naive', full: 'full Σ', shared: 'shared Σ', one: 'one Gaussian', mix: 'mixture' }
+      line(y0 + 46, `violet: boundary of the ${NAME[key]} fit`, { size: 14, colour: VIOLET, bold: true })
+      let yy = y0 + 68
+      if (showTruth) {
+        line(yy, 'grey dashed: the true boundary', { size: 14, colour: GREY, bold: true })
+        yy += 22
+      }
       if (replaced) {
-        line(y0 + 70, `${rows.filter((q) => q.fresh).length} of ${rows.length} rows replaced (ringed)`, { size: 14, colour: VIOLET })
-        line(y0 + 92, 'dashed: the boundary before', { size: 14, colour: VIOLET })
+        line(yy, `${rows.filter((q) => q.fresh).length} of ${rows.length} rows replaced (ringed)`, { size: 14, colour: VIOLET })
+        line(yy + 22, 'violet dashed: fit before replacing', { size: 14, colour: VIOLET })
       }
       caption.text({
         naive: 'Naive: a normal per attribute and class — no tilt',

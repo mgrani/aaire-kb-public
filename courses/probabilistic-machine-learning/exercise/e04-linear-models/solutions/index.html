@@ -20,7 +20,7 @@
     </style><link rel="stylesheet" href="/_astro/RevealDeck._7tnl4J_.css"></head><body><a class="deck-download" href="/courses/probabilistic-machine-learning/exercise/e04-linear-models/solutions/e04-linear-models-solutions.pdf">PDF</a><div class="reveal"><div class="slides"><section data-markdown data-separator="^---$" data-separator-vertical="^--$" data-separator-notes="^Notes:" data-charset="utf-8"><textarea data-template><!-- .slide: class="title-slide" -->
 
 # Exercise Sheet 4
-## Linear and Logistic Regression, Calibrated Scores
+## Linear and Logistic Regression, Penalties
 
 Probabilistic Machine Learning
 
@@ -38,10 +38,10 @@ gradient from the Bernoulli likelihood; its numpy task (4.B.2) shows the
 maximum-likelihood slope growing without bound on separable data and a Gaussian
 prior on the slope stopping it. 4.C derives the linear log-odds of naive Bayes
 (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) and, in a second numpy task (4.C.2), compares naive Bayes
-with logistic regression when one flag is a near-copy of another. 4.D converts
-the scores of a model trained on a 50/50 sample to real probabilities with the
-prior odds, derives a blocking threshold from costs, and shows that weight decay
-is the MAP estimate under a Gaussian prior. All tasks except 4.B.2 and 4.C.2 are
+with logistic regression when one flag is a near-copy of another. 4.D shows
+that weight decay is the MAP estimate under a Gaussian prior. The rebalanced
+fraud model (formerly 4.D.1) moved to Exercise Sheet 6 (6.C.4) with the
+calibration module on 2026-11-29. All tasks except 4.B.2 and 4.C.2 are
 pen and paper.
 
 ---
@@ -352,49 +352,11 @@ is close; naive Bayes (0.965) is **over-confident** — the double counting of
 
 <!-- .slide: class="module-slide" -->
 
-# 4.D When Is a Score a Probability?
+# 4.D Penalties Are Priors
 
 --
 
-## Exercise 4.D.1: The Rebalanced Fraud Model
-
-A model is trained on a 50/50 sample; on real traffic fraud is **1 in 1,000**.
-Undersampling kept every fraud and a random share of legitimate cases.
-
-1. Use Bayes' theorem in odds form to show: real odds = model odds ×
-   $\frac{1/999}{1}$. Which assumption about $p(\mathbf{x} \mid y)$ do you need?
-2. Convert the scores $0.5$, $0.9$ and $0.99$ into real fraud probabilities.
-3. Blocking a legitimate card costs **€10**, missing a fraud **€500**. Above
-   which real probability should a card be blocked, and which **raw score** is
-   that?
-
-
---
-
-## Exercise 4.D.1: The Rebalanced Fraud Model — Solution
-
-
-<div class="fragment">
-
-1. Posterior odds = $\frac{p(\mathbf{x} \mid \text{fraud})}{p(\mathbf{x} \mid \text{legit})}$ × prior odds.
-   Sampling that depends only on $y$ leaves $p(\mathbf{x} \mid y)$ unchanged, so
-   the likelihood ratio is the same in both worlds; only the prior odds change,
-   from $1$ (training) to $1/999$ (real).
-2. $0.5$: odds $1/999$, $p = 0.10\\%$. $0.9$: odds $9/999$, $p = 9/1008 \approx 0.89\\%$.
-   $0.99$: odds $99/999$, $p = 99/1098 \approx 9.0\\%$.
-3. Block if $500p > 10(1 - p)$, i.e. $p > \frac{10}{510} \approx 1.96\\%$
-   (real odds $> 0.02$). Raw odds $> 0.02 \cdot 999 = 19.98$, raw score
-   $> 19.98/20.98 \approx 0.95$. A threshold of 0.5 on the raw score would block
-   cards whose real risk is 0.1%.
-
-</div>
-
-
-
-
---
-
-## Exercise 4.D.2: Weight Decay Is a Prior
+## Exercise 4.D.1: Weight Decay Is a Prior
 
 1. With $y\_i = \mathbf{w}^{\top}\mathbf{x}\_i + \varepsilon\_i$,
    $\varepsilon\_i \sim \mathcal{N}(0, \sigma^2)$ and a prior
@@ -409,7 +371,7 @@ Undersampling kept every fraud and a random share of legitimate cases.
 
 --
 
-## Exercise 4.D.2: Weight Decay Is a Prior — Solution
+## Exercise 4.D.1: Weight Decay Is a Prior — Solution
 
 
 <div class="fragment">

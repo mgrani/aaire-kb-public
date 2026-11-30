@@ -26,7 +26,9 @@
 Prof. Dr. Michael Granitzer
 
 <!-- 2026-11-22: Deciding on a Class (bayes-decision-rule) moved here from
-Lecture 03 as the first module, with exercise 3.D.1 (now 6.C.2). -->
+Lecture 03 as the first module, with exercise 3.D.1 (now 6.C.2).
+2026-11-29: module Calibration (score-as-probability) moved here from Lecture
+04, before Decisions and Scoring Rules, with exercise 4.D.1 (now 6.C.4). -->
 
 Notes:
 The lecture uses the fraud model of <a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>
@@ -40,7 +42,10 @@ Rare-Class Classifiers defines the true error and the Bayes error, the aleatoric
 <a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a>, and shows that on a rare
 class accuracy favours the model that catches nothing. Uncertainty of Metrics treats every
 metric as an estimate, with a standard error or a Beta posterior
-(<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>). Decisions and Scoring Rules recalls the decision
+(<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>). Calibration asks when a score is
+a probability: the reliability diagram, what maximum likelihood guarantees
+on the training data, and the prior-odds correction for rebalanced training.
+Decisions and Scoring Rules recalls the decision
 threshold $c\_{FP}/(c\_{FP} + c\_{FN})$ of the first module (the loan threshold of
 <a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a>), sweeps it, and scores the probabilities with
 log-loss and the Brier score. Empirical Risk Minimisation defines risk and empirical risk:
@@ -70,7 +75,9 @@ fraud costs a check above $p = c\_{FP}/(c\_{FP} + c\_{FN})$; its risk $R(h)$ lea
 to the empirical risk. Evaluating Rare-Class Classifiers: on a rare class accuracy rewards the model that catches nothing, and
 every classifier has a floor, the Bayes error. Uncertainty of Metrics: every metric is an
 estimate; for a rare class its error bar is set by the number of rare cases.
-Decisions and Scoring Rules: a calibrated probability plus the costs determines the decision, and
+Calibration: a score is a probability if, among cases scored 0.7, about 70%
+are frauds; checked with a reliability diagram on held-out data; rebalanced
+training is repaired with the prior odds. Decisions and Scoring Rules: a calibrated probability plus the costs determines the decision, and
 the probabilities themselves can be scored. Empirical Risk Minimisation: training minimised an
 average loss on the sample (the empirical risk); unless that loss was a
 negative log-probability, the output carries no probability, and calibration
@@ -432,7 +439,7 @@ threshold in which neither automatic action is cheap enough
 The threshold applies to a calibrated probability; the naive Bayes posterior
 is over-confident where flags are correlated, so the threshold is applied to a
 number that may be too high
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>).
+(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>).
 
 --
 
@@ -492,7 +499,7 @@ the cost matrix the two conditional risks are those of "The Cost Threshold".
 
 The Bayes decision rule needs the true posterior $P(y \mid x)$. A classifier
 plugs in its model's posterior, so its decisions are only as good as that
-posterior is calibrated (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>). The
+posterior is calibrated (<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>). The
 risk $R(h)$ is the quantity that
 <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a> cannot compute and
 replaces by the average loss on the training sample. The name "Bayes" refers to
@@ -542,7 +549,7 @@ boundary. At the real base rate with equal costs the cut would lie at about
 A generative model changes both factors without refitting: a new base rate
 replaces $P(y)$, new costs replace $c\_{FP}/c\_{FN}$. A discriminative model can
 take new costs the same way, and a new base rate by correcting its odds
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>); a rule has to be learned
+(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>); a rule has to be learned
 again. How the threshold trades recall against precision, and how its cost
 curve looks, is <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
 
@@ -1084,6 +1091,221 @@ test set.
 
 <!-- .slide: class="module-slide" -->
 
+# Calibration
+
+
+<div class="guiding-question">
+
+**Guiding Question:** <a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a> promised to say
+when a model's output earns the name "probability". When does it — and what
+breaks it?
+
+</div>
+
+
+--
+
+## When Is 0.7 a Probability?
+
+
+<div class="grid-figure">
+
+
+<div class="column">
+
+<div class="viz viz-lg" data-viz="ml/reliability-diagram" data-steps="2"
+ data-params='{"series": ["calibrated", "overconfident"]}'></div>
+
+</div>
+
+
+<div class="column middle">
+
+
+<div class="c-definition">
+
+A score is **calibrated** if, among all cases scored $s$, a fraction $s$ is
+positive. A **reliability diagram** plots that fraction against $s$.
+
+</div>
+
+
+**Predict before click 2:** a model whose log-odds are twice too large — above
+or below the diagonal at high scores?
+
+</div>
+
+
+</div>
+
+
+Notes:
+Step 0: the diagonal, where score equals observed frequency. Step 1: a
+calibrated model; its points scatter around the diagonal because each bin holds
+finitely many cases. Step 2: a model whose log-odds are twice the correct ones.
+Its scores are too extreme: below the diagonal at high scores, above it at low
+ones. A reported 0.9 has log-odds $\ln 9 \approx 2.20$; halving gives
+$\ln 3 \approx 1.10$, a true frequency of 0.75. Symmetrically, 0.1 is really 0.25.
+
+Naive Bayes is over-confident in this way when attributes are correlated,
+because correlated evidence is counted twice (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>). A
+cost-based threshold such as $p^\* = 0.1$ in <a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a> gives the
+cost-optimal decision only if the score is the actual probability. Calibration
+and ranking are separate properties: a model can rank perfectly and be badly
+calibrated, or be calibrated and rank poorly.
+
+--
+
+## What Maximum Likelihood Guarantees
+
+At the peak, the gradient for the intercept ($x\_0 = 1$) is zero:
+
+$$
+\sum\_{i=1}^{n} (y\_i - h\_i) = 0
+\quad\Longrightarrow\quad
+\frac{1}{n}\sum\_{i=1}^{n} h\_i = \frac{1}{n}\sum\_{i=1}^{n} y\_i
+$$
+
+
+<div class="q">
+
+What does this equation promise — and what does it not?
+
+</div>
+
+
+
+<div class="fragment">
+
+| promised | not promised |
+|---|---|
+| **average** score = training fraud rate: *calibration in the large* | each score right — needs log-odds truly linear in $\mathbf{x}$ |
+| on the **training** distribution | after a base-rate shift, or **rebalancing** |
+| | that it **separates**: the base rate for everyone is calibrated — and useless |
+
+</div>
+
+
+Notes:
+The equation is the intercept component of the gradient
+$\sum\_i (y\_i - h\_i)\mathbf{x}\_i$, which vanishes at the maximum. It requires an
+unpenalised intercept and an attained maximum. For a yes/no feature the same
+argument applied to its weight gives a second guarantee: among the training
+cases with that feature, the mean score equals the fraction of positives.
+
+Per-score calibration needs a correctly specified model — log-odds truly linear
+in the features — which is rarely exact; logistic regression is often close in
+practice, which explains its reputation for calibrated probabilities. All
+guarantees refer to the training distribution; a changed base rate or
+rebalanced training breaks them. A constant score equal to the base rate is
+perfectly calibrated and useless for separating the classes. Separation —
+ranking frauds above legitimate cases — is measured in
+<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
+
+--
+
+## Rebalanced Training
+
+
+<div class="grid-figure">
+
+
+<div class="column">
+
+<div class="viz viz-lg" data-viz="ml/reliability-diagram" data-steps="1"
+ data-params='{"series": ["rebalanced"], "highlight": 0.9}'></div>
+
+</div>
+
+
+<div class="column middle">
+
+Fraud is 1 in 1,000, so practitioners **undersample** legitimate cases to
+50/50. The model learns odds for a world where fraud is common.
+
+
+<div class="c-important">
+
+Bayes in odds form:
+$$
+\text{real odds} = \text{model odds} \times \frac{1/999}{1}
+$$
+Score $0.9$: odds $9 \to 9/999$, about **0.9%**.
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+Notes:
+On real traffic the rebalanced model's points lie close to the floor: a score of
+0.9 corresponds to a fraud frequency of about 0.9% (odds $9/999$, probability
+$9/1008 \approx 0.89\\%$).
+
+Why the correction works: undersampling legitimate cases changes the class
+prior but not $p(\mathbf{x} \mid y)$, provided legitimate cases are dropped at
+random. The model's odds are therefore the likelihood ratio times the training
+prior odds, and the real odds are obtained by exchanging the prior:
+real odds = model odds × real prior odds / training prior odds, here
+$(1/999)/1$. This is Bayes' theorem in odds form
+(<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>), and the same base-rate effect that made a "99%
+accurate" flag mean 9% there. A threshold of 0.5 on the raw score corresponds to
+a real fraud probability of 0.1%, so almost every case it blocks is legitimate.
+
+--
+
+## Mini-Exercise
+
+A fraud model trained on a **50/50** sample is used on real traffic, where
+fraud is **1 in 1,000**. It outputs **0.5** and **0.8**.
+
+
+<div class="q">
+
+What are the real fraud probabilities?
+
+</div>
+
+
+
+<div class="fragment">
+
+Multiply the odds by $1/999$. Score 0.5: odds $1 \to 1/999$, about **0.1%** —
+the base rate itself. Score 0.8: odds $4 \to 4/999$, about **0.4%**.
+
+</div>
+
+
+Notes:
+Rule: multiply the model odds by $1/999$. Score 0.5: odds 1, real odds $1/999$,
+probability $1/1000 = 0.100\\%$ — the base rate itself. Score 0.8: odds 4, real
+odds $4/999$, probability $4/1003 \approx 0.399\\%$. A score of 0.5 on a balanced
+training sample means "nothing unusual" on real traffic: the model's evidence
+is neutral, and the base rate decides.
+
+--
+
+## Takeaway
+
+
+<div class="takeaway">
+
+A score is a probability when it is **calibrated** — checkable on a reliability
+diagram, not by accuracy. Maximum likelihood guarantees it only on average and
+only on the training distribution; **rebalancing** breaks it, and the prior odds
+repair it.
+
+</div>
+
+
+---
+
+<!-- .slide: class="module-slide" -->
+
 # Decisions and Scoring Rules
 
 
@@ -1182,7 +1404,7 @@ and precision falls to about 21%.
 Precision and recall are properties of a model together with a threshold; the
 costs select the point. The minimum lies exactly at $c\_{FP}/(c\_{FP} + c\_{FN})$
 only because the score is calibrated
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>); for a miscalibrated score the
+(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>); for a miscalibrated score the
 cost-optimal threshold on the score lies elsewhere.
 
 --
@@ -1267,7 +1489,7 @@ for accurate probabilities.
 
 Log-loss punishes **confident errors** without limit — $p = 0$ on a fraud costs
 infinity; Brier is bounded by 1. Whether "0.09" comes true 9% of the time is
-<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>'s **reliability diagram**, now drawn on held-out data.
+<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>'s **reliability diagram**, now drawn on held-out data.
 
 </div>
 
@@ -1288,7 +1510,7 @@ into a large finite penalty.
 
 A good average score does not by itself establish calibration. Whether cases
 scored 0.09 are frauds about 9% of the time is checked with the reliability
-diagram of <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>, computed on held-out
+diagram of <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>, computed on held-out
 data; on training data a flexible model can look calibrated and still be
 overconfident on new cases.
 
@@ -1579,7 +1801,7 @@ $$
 $$
 
 With the loss $-\log p(y \mid \mathbf{x}, \mathbf{w})$, the MAP estimate of
-<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a> has exactly this form:
+<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a> has exactly this form:
 
 $$
 \frac{1}{n}\sum\_{i=1}^{n} -\log p(y\_i \mid \mathbf{x}\_i, \mathbf{w}) \enspace \underbrace{-\frac{1}{n}\log p(\mathbf{w})}\_{\lambda \Omega(\mathbf{w})}

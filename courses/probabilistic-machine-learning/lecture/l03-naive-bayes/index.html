@@ -83,10 +83,50 @@ Bayes' block "Bayesian Parameter Updates: Why We Count", which now opens
 bayes-for-a-parameter; its duplicates (Conditioning on the Data, Watching the
 Posterior Form, The Posterior Is the Next Prior) were dropped. Exercises
 4.A.1–4.A.4 became 3.D.1–3.D.4. Lecture 04 now opens with linear regression.
+2026-11-28: keep-the-peak re-read as the module's end: duplicate opener
+dropped, The Same Recipe for a Normal (bridge to least squares), two slides
+MLE and MAP: Two Questions and MLE and MAP as the Data Grow (new viz
+ml/mle-vs-map), mini-exercise crypto 0 of 100 (MLE vetoes, MAP 1/102).
+2026-11-29: the fitting module split into two, The Posterior over a Parameter
+(bayes-for-a-parameter) and Keep the Peak: MLE and MAP (keep-the-peak), and
+compacted from 30 to 19 slides. New slide Deriving the Row-by-Row Update
+(Bayes, chain rule, the one assumption). Merged: Conjugate Prior and
+Sufficient Statistic into Why the Update Is Counting and A Prior That Behaves
+Like Counts; Why Everyone Keeps the Peak into the keep-the-peak opener.
+Dropped from the lecture: How Much Does the Prior Matter? (MLE and MAP as the
+Data Grow shows it), Two Ways to Answer "Where Is p?" (Lecture 02's Frequentist
+or Bayesian), Deriving h/n Without a Posterior and The Same Recipe for a Normal
+(the peak is read off the Beta posterior; the normal case moved to notes), and
+the unit sequential-bayesian-updating (library; its dependent rows and drift
+moved to the notes of Row by Row).
+2026-11-29 (second pass): module 6 reordered — Row by Row now carries the
+chain-rule derivation; Why the Update Is Counting carries the general/example
+table with the sequential-updating and counting cards; new slide What Must Be
+Stored? The Sufficient Statistic (flat prior: the prior and two counts); A
+Prior That Keeps Its Form: Beta (conjugate; a non-conjugate prior still needs
+only the counts, but has no closed-form posterior). New mini-exercise (Beta(2, 2)
+as the flat prior after two rows). Few Rows and What the Posterior Gives You
+moved to the start of Keep the Peak, whose opener no longer repeats the figure.
+2026-11-29 (lecturer): sufficient statistic defines g (the θ-dependent factor,
+data only through T(D)) and k (no θ) and shows that k cancels in Bayes' rule;
+fraud rows as a separate example box. A Prior That Keeps Its Form opens with
+the definition of the Beta distribution (density, normaliser, mean;
+Beta(1, 1) flat); it had been used before being defined.
+2026-11-29 (lecturer): Keep the Peak opens at What the Posterior Gives You,
+on θ = P(foreign card | fraud), 3 of 10 fraud rows, Beta(4, 8), and asks which
+single value of θ naive Bayes should use. Few Rows (returning users, the 20%
+feature threshold, P(p > 0.2)) removed; the returning users replaced by fraud
+rows throughout (likelihood card, MLE and MAP as the Data Grow, the module 6
+mini-exercise).
+2026-11-29 (lecturer): "A probability of the data, not of θ" was too terse. The
+likelihood slide's card now tabulates L(θ) = θ³(1−θ)⁷ at four values; new slide
+The Likelihood Is Not a Distribution over θ: p(D | θ) for two rows as a
+θ × D table, rows sum to 1, columns integrate to 1/6 or 1/3; L(0.3) ≈ 0.002 is
+not P(θ = 0.3).
 -->
 
 Notes:
-Six modules. Three kinds of classifier: a rule maps $x$ to a class without
+Seven modules. Three kinds of classifier: a rule maps $x$ to a class without
 any probability; a discriminative classifier models $P(y \mid x; θ)$ only; a
 generative classifier models $P(y)$ and $p(x \mid y)$, obtains the posterior
 by Bayes' theorem and can generate data. The curse of dimensionality: read as
@@ -105,14 +145,15 @@ needs only the ratio; Gaussian naive Bayes; one Gaussian per class keeps the
 correlations at a cost quadratic in $p$; a shared covariance makes the
 boundary linear, the logistic form of <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>; a class
 with two patterns needs a mixture (<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>).
-Fitting the parameters: Bayes' theorem with the parameter as the unknown,
-applied one row at a time (each posterior the prior for the next row), reduces
-to adding counts because the Bernoulli likelihood depends on the rows only
+The posterior over a parameter: Bayes' theorem with the parameter as the
+unknown, applied one row at a time (each posterior the prior for the next
+row, by the chain rule and rows independent given a fixed $θ$), reduces to
+adding counts because the Bernoulli likelihood depends on the rows only
 through the counts (sufficient) and the Beta prior keeps its form
-(conjugate); the update needs rows independent given a fixed $θ$; the
-counting share is the posterior's peak, the maximum likelihood estimate, +1
-smoothing its mean, a prior's peak the MAP estimate; keeping only the peak
-drops the spread. The lecture ends with the fitted posterior $P(y \mid x)$;
+(conjugate). Keep the peak: with few rows the posterior says how sure a share
+is; the counting share is the posterior's peak, the maximum likelihood
+estimate, +1 smoothing its mean, the posterior's peak under a prior the MAP
+estimate; keeping only the peak drops the spread. The lecture ends with the fitted posterior $P(y \mid x)$;
 turning it into a decision, with costs and the prior in one threshold, opens
 <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
 
@@ -122,8 +163,8 @@ discriminative), how to fit its parameters, and how to decide on a class
 class means and spreads and shows in its last module what these estimates are;
 <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a> fits discriminative models the same way. Fraud
 detection (base rate 1 in 1,000, binary attributes and the amount) is the running
-example; returning users (3 of 10) show what a posterior over a parameter says
-when data are few.
+example; the foreign-card share (3 of 10 fraud rows) shows what a posterior
+over a parameter says when data are few.
 
 --
 
@@ -265,7 +306,8 @@ training table, and the estimate is itself uncertain.
 | Dependent variables? | **Naive Bayes** | assume them independent given the class: one small table each |
 | How strong is each binary attribute? | **Odds and Log-Odds** | one likelihood ratio per attribute; in log-odds the evidence adds up |
 | Continuous, not binary? | **Continuous Attributes** | a density per class; one Gaussian keeps the dependences |
-| Where do the parameters come from? | **Fitting the Parameters** | Bayes for $θ$: counting is its update, the share its peak (MLE), +1 its mean |
+| Where do the parameters come from? | **The Posterior over a Parameter** | Bayes for $θ$, row by row: two counts and a Beta prior suffice |
+| One number per parameter? | **Keep the Peak: MLE and MAP** | the share is the posterior's peak (MLE), +1 its mean; the peak drops how sure we are |
 
 Notes:
 The rows follow the questions of the previous slide. Two assumptions make the joint estimable,
@@ -281,9 +323,9 @@ patterns.
 A generative classifier as such requires neither assumption; they are what
 makes it affordable. How the parameters are fitted — by counting, by class
 means and spreads — is a choice of its own, made in the same way for
-discriminative models (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>); the last module shows
-what counting is: the update of a posterior over the parameter, whose peak is
-the maximum likelihood estimate. The
+discriminative models (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>); the last two modules
+show what counting is: the update of a posterior over the parameter, and its
+peak, the maximum likelihood estimate. The
 decision is a third, separate choice, made formally in
 <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>: the Bayes decision rule for equal costs, a
 threshold from the costs otherwise.
@@ -324,7 +366,7 @@ one a linear boundary (LDA); a class with two patterns needs a mixture.
 Fitting: the counts and class means are read from a posterior over the
 parameter — Bayes' theorem row by row, which for a Bernoulli binary attribute and a Beta
 prior is adding counts; the share is its peak (MLE), +1 smoothing its mean,
-MAP a prior's peak. What a peak drops is the spread: harmless with 1,000 rows,
+MAP the posterior's peak under a prior. What a peak drops is the spread: harmless with 1,000 rows,
 misleading with 3.
 
 How the posterior becomes a decision, the most probable class or a threshold
@@ -478,13 +520,13 @@ rows, $\hat π = n\_\text{fraud} / n$.
 $θ$ always stands for all parameters of the model; its components get names of
 their own — $π$ for the class share (Bishop's notation), $μ$ and $σ$ per class
 for a normal. A model with a single parameter, such as the Bernoulli model of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>, writes $θ$ for that one number.
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">The Posterior over a Parameter</a>, writes $θ$ for that one number.
 The amount is modelled on a log scale, as the module on continuous attributes
 shows: amounts are skewed, their logarithms close to normal.
 
 The bar returns for $θ$ once $θ$ gets a distribution of its own: a prior
 $p(θ)$ and a posterior $p(θ \mid D)$ over the parameters given the training
-data $D$, as in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>. Every model in this
+data $D$, as in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">The Posterior over a Parameter</a>. Every model in this
 course has parameters in this sense — the thresholds of a rule, the weights of
 logistic regression, the means and spreads of class distributions.
 
@@ -794,7 +836,7 @@ class is chosen; the loss is the negative log-probability of the observed
 label, $-\log P(y\_i \mid x\_i; θ)$, the cross-entropy, and training maximises
 $\sum\_i \log P(y\_i \mid x\_i; θ)$, the probability of the training labels given
 the training attributes (maximum likelihood, made precise in
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>). The features enter only as the
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a>). The features enter only as the
 condition: the model is evaluated at the observed $x$ and makes no statement
 about which $x$ occur, so $p(x)$, $p(x \mid y)$ and the prior cannot be
 recovered and Bayes' theorem cannot be applied to it. A change of base rate
@@ -1293,7 +1335,7 @@ was not seen among honest transactions either).
 
 A share computed from a tiny count is an extreme value, here multiplied across
 a billion cells; naive Bayes meets the same zero in a single cell, and
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a> names the estimate behind it. More data does not solve it: filling the table reliably would need far
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a> names the estimate behind it. More data does not solve it: filling the table reliably would need far
 more frauds than cells. The general pattern, and the two ways to reduce the
 number of parameters, follow on the next two slides.
 
@@ -1804,7 +1846,7 @@ $$
 <div class="fragment c-insight">
 
 Naive Bayes over tables is fitted in **one pass**, by counting — no optimiser.
-Why a share is the right estimate — and when it is not: <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>, at the end of the lecture.
+Why a share is the right estimate — and when it is not: <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a>, at the end of the lecture.
 
 </div>
 
@@ -1824,7 +1866,7 @@ $\sum\_v n(x\_j = v, y) \log \theta\_{jvy}$ per attribute and class, plus one te
 for the class prior. No parameter appears in two terms, so each is maximised
 separately, and each is the log-likelihood of a categorical distribution whose
 maximum likelihood estimate is the relative frequency (derived for two values
-as $h/n$ in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>; for $k$ values with a
+as $h/n$ in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a>; for $k$ values with a
 Lagrange multiplier). The categorical distribution was introduced in
 <a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a> as the distribution for a
 nominal attribute.
@@ -1834,7 +1876,7 @@ full joint the parameters are per combination of values, and the counts would
 be of entire rows. Logistic regression, by contrast, has no closed-form MLE and
 is fitted iteratively. Every estimated number in naive Bayes is a peak of a
 likelihood, so shortcut 2, keep the peak, is taken in addition to shortcut 1;
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a> makes this precise.
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a> makes this precise.
 
 --
 
@@ -2108,7 +2150,7 @@ single factor of 0 makes the whole fraud score 0, so the posterior of fraud is
 both scores are 0 and the posterior is the undefined $0/0$.
 
 The cause is that a relative frequency of a small count is an extreme value;
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a> shows the same failure on a coin
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a> shows the same failure on a coin
 (three heads in three flips give $\hat\theta = 1$) and names the estimate.
 With 100 frauds, any binary attribute with a true rate below about 1% is likely to have
 count 0 (for a true rate of 1% the probability of no occurrence in 100 is
@@ -2137,7 +2179,7 @@ For a binary attribute ($k\_j = 2$) this is $\frac{h + 1}{n + 2}$.
 <div class="c-insight">
 
 Where the count is large, nothing changes; where it is 0, the veto is gone.
-Why **+1**, and not +5? <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>: smoothing is a **prior**.
+Why **+1**, and not +5? <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">The Posterior over a Parameter</a>: smoothing is a **prior**.
 
 </div>
 
@@ -2153,7 +2195,7 @@ Add-$\alpha$ smoothing, $(h + \alpha)/(n + 2\alpha)$ for a binary attribute, gen
 rule to $\alpha$ imagined occurrences per value; larger $\alpha$ pulls every
 estimate more strongly towards one half. The choice $\alpha = 1$ is a convention
 (Laplace's rule of succession). The last module of the lecture,
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>, derives it:
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">The Posterior over a Parameter</a>, derives it:
 $(h + 1)/(n + 2)$ is the posterior mean of $θ = P(x\_j = 1 \mid y)$ under a flat
 Beta$(1, 1)$ prior, and
 add-$\alpha$ is the posterior mean under Beta$(\alpha, \alpha)$; for $k\_j > 2$
@@ -2229,7 +2271,7 @@ and VPN use also bring both binary attributes at once. The naive model thus make
 look much rarer among honest transactions than it is, and the posterior too
 high. Correlated attributes push naive Bayes posteriors towards 0 and 1: the
 probabilities are not calibrated
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>). In the odds form of
+(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>). In the odds form of
 <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> the same error reads: naive Bayes
 multiplies the likelihood ratios $6 \cdot 14 = 84$, while the pair's ratio is
 $0.55/0.04 \approx 14$.
@@ -3099,8 +3141,8 @@ is written does not change the posterior.
 The class's sample mean and standard deviation are the natural estimates
 (<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>); they are the maximum
 likelihood estimates of $μ\_y$ and $σ\_y$ (with divisor $n$ for $σ$, a
-difference that vanishes for 100 rows), as <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Fitting the Parameters</a>
-derives for a single parameter.
+difference that vanishes for 100 rows), the peaks of the likelihood that
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the Peak</a> names.
 
 --
 
@@ -3253,7 +3295,7 @@ or to restrict it.
 
 <!-- .slide: class="smaller" -->
 
-## Two Normals, One per Class
+## Multiv. Gaussian in Classification: One $\mathcal{N}(μ\_y, Σ\_y)$ per Class
 
 <div class="viz viz-lg" data-viz="ml/generative-2d" data-params='{"view": "generative", "startStep": 2, "prior": 0.33}'></div>
 
@@ -3469,6 +3511,14 @@ roots, so the region decided as fraud can be an interval.
 
 <div class="viz viz-full" data-viz="ml/generative-2d" data-params='{"view": "fit", "model": "naive", "resample": true}'></div>
 
+
+<div class="sidenote">
+
+Replace 10 rows: fresh draws, refit · Original table: back to the start
+
+</div>
+
+
 </div>
 
 
@@ -3507,10 +3557,9 @@ $$
 
 <div class="fragment c-note">
 
-**Gaussian naive Bayes**: the boundary bends where the spreads differ
-($a\_j \neq 0$), never with the tilt — no term $x\_1 x\_2$. **Replace 10 rows**:
-where the transactions are, the boundary barely moves — each of its 4 numbers
-per class is an average over the whole class.
+**Gaussian naive Bayes**: the fitted boundary (violet) bends where the spreads
+differ, never with the tilt — no term $x\_1 x\_2$ — so it misses the true
+boundary (grey dashed) along the fraud cloud.
 
 </div>
 
@@ -3520,6 +3569,11 @@ The 98 labelled transactions of <a href="/courses/probabilistic-machine-learning
 now with a normal fitted to each class's rows; the ellipses are the 1σ and 2σ
 contours, the violet line is where the fitted posterior is 0.5 (the prior is
 the training share of fraud), and the tinted region is decided as fraud. The
+grey dashed line is the true boundary: where the posterior is 0.5 under the
+two normals that generated the table (fraud correlation 0.5, class share
+1/3). It is the same on all three slides; only the violet line depends on the
+covariance model, so the gap between the two lines is the error the model's
+restriction causes, plus sampling noise. The
 choice control switches to the other two covariance models of the next slides.
 
 Naive: amount and distance independent within each class, so each class gets
@@ -3527,10 +3581,11 @@ a diagonal covariance and its ellipses stay upright; the model is the
 two-attribute version of "Gaussian Naive Bayes".
 
 The button "Replace 10 rows" swaps ten random rows for fresh draws from the
-same two classes (ringed) and refits; the dashed line is the boundary of the
-original table; the figure shows the fitted covariance matrices of both
+same two classes (ringed) and refits; the violet dashed line is the boundary
+of the original table; the figure shows the fitted covariance matrices of both
 classes (in squared $\log\_{10}$ units), with the off-diagonal entries fixed at 0.
-The naive boundary moves little where the transactions lie: a mean or a
+Its 4 numbers per class are averages over the whole class, so new rows
+barely move it. The naive boundary moves little where the transactions lie: a mean or a
 variance is an average over all rows of a class, so ten changed rows of 98
 shift it by a fraction of its spread. Far from the data the boundary can swing
 visibly, but almost no transaction falls there. Measured on transactions drawn
@@ -3557,7 +3612,15 @@ $a\_j = 0$ and the naive boundary is a straight line as well.
 
 <div class="column">
 
-<div class="viz viz-full" data-viz="ml/generative-2d" data-params='{"view": "fit", "model": "full"}'></div>
+<div class="viz viz-full" data-viz="ml/generative-2d" data-params='{"view": "fit", "model": "full", "resample": true}'></div>
+
+
+<div class="sidenote">
+
+Replace 10 rows: fresh draws, refit · Original table: back to the start
+
+</div>
+
 
 </div>
 
@@ -3611,7 +3674,15 @@ rows, which is not estimable without restriction.
 
 <div class="column">
 
-<div class="viz viz-full" data-viz="ml/generative-2d" data-params='{"view": "fit", "model": "shared"}'></div>
+<div class="viz viz-full" data-viz="ml/generative-2d" data-params='{"view": "fit", "model": "shared", "resample": true}'></div>
+
+
+<div class="sidenote">
+
+Replace 10 rows: fresh draws, refit · Original table: back to the start
+
+</div>
+
 
 </div>
 
@@ -3802,14 +3873,13 @@ can.
 
 <!-- .slide: class="module-slide" -->
 
-# Fitting the Parameters: Posterior, MLE and MAP
+# The Posterior over a Parameter
 
 
 <div class="guiding-question">
 
-**Guiding Question:** Naive Bayes fitted itself by counting, and a count of
-zero vetoed everything. Why is counting the right update — and what does a
-share drop that a posterior keeps?
+**Guiding Question:** Naive Bayes fitted itself by counting. Why is counting
+the right update — and what must be stored to keep learning?
 
 </div>
 
@@ -3869,8 +3939,7 @@ Unknown: $θ$. Evidence: the training data $D$.
 <div class="fragment c-insight">
 
 Same theorem, $θ$ as the hypothesis: it needs a **prior** $p(θ)$, and the
-semicolon becomes a bar. For $θ = P(x\_\text{dev} = 1 \mid \text{fraud})$ the
-data are the fraud rows' device attributes $d\_1, \ldots, d\_n$ — read one at a time.
+semicolon becomes a bar.
 
 </div>
 
@@ -3974,23 +4043,34 @@ without keeping the training table: per binary attribute and class it stores two
 ## Prior, Likelihood and Posterior, Row by Row
 
 <div class="viz eq-explain" data-viz="core/equation-explain" data-steps="4"
- data-params='{"labels": ["posterior — belief about θ after d₁, …, dᵢ", "likelihood of dᵢ — θ if dᵢ = 1, 1 − θ if dᵢ = 0", "prior for dᵢ — the posterior after dᵢ₋₁", "evidence — normalises, does not depend on θ"]}'>
+ data-params='{"labels": ["posterior — belief about θ after d₁:ᵢ = d₁, …, dᵢ", "likelihood of dᵢ — θ if dᵢ = 1, 1 − θ if dᵢ = 0", "prior for dᵢ — the posterior after dᵢ₋₁", "evidence — normalises, does not depend on θ"]}'>
 
 $$
-\eqa{p(θ \mid d\_1, \ldots, d\_i)} = \frac{\eqb{p(d\_i \mid θ)} \cdot \eqc{p(θ \mid d\_1, \ldots, d\_{i-1})}}{\eqd{p(d\_i \mid d\_1, \ldots, d\_{i-1})}}
+\eqa{p(θ \mid d\_{1:i})} = \frac{\eqb{p(d\_i \mid θ)} \cdot \eqc{p(θ \mid d\_{1:i-1})}}{\eqd{p(d\_i \mid d\_{1:i-1})}}
 $$
 
 </div>
 
 
-<div class="c-definition fragment">
+<div class="fragment">
 
-- **Data:** $D = (d\_1, \ldots, d\_n)$; here $d\_i = x\_{i,\text{dev}} \in \\{0, 1\\}$,
-  the device attribute of the $i$-th fraud row.
-- **Model:** each $d\_i$ is **Bernoulli**,
-  $p(d\_i \mid θ) = θ^{d\_i} (1 - θ)^{1 - d\_i}$.
-- **Assumption:** the rows are **i.i.d. given $θ$**,
-  $p(d\_i \mid θ, d\_1, \ldots, d\_{i-1}) = p(d\_i \mid θ)$.
+
+$$
+\begin{aligned}
+p(θ \mid d\_{1:i}) &\propto p(d\_{1:i} \mid θ)\\; p(θ) && \text{Bayes, all } i \text{ rows}
+\\\ &= p(d\_i \mid θ, d\_{1:i-1})\\; p(d\_{1:i-1} \mid θ)\\; p(θ) && \text{chain rule}
+\\\ &= \boxed{p(d\_i \mid θ)}\\; p(d\_{1:i-1} \mid θ)\\; p(θ) && \textbf{rows independent given } θ
+\\\ &\propto p(d\_i \mid θ)\\; p(θ \mid d\_{1:i-1}) && \text{Bayes, } i - 1 \text{ rows}
+\end{aligned}
+$$
+
+</div>
+
+
+
+<div class="fragment c-important">
+
+Why the last posterior is the next prior: only line 3 assumes anything. Unrolled: $p(θ \mid D) \propto p(θ) \prod\_{i} p(d\_i \mid θ)$, in any order.
 
 </div>
 
@@ -4002,48 +4082,60 @@ with the parameter $θ$ in place of the hypothesis and one row as the evidence:
 distributions over a parameter, not the class prior $P(y)$ and class posterior
 $P(y \mid x)$ of the classifier: the same theorem, a different unknown. The
 prior for row $i$ is the posterior after the rows before it; for row 1 it is
-the flat prior of the start. The likelihood is read as a function of $θ$ with
+the prior $p(θ)$ of the start. The likelihood is read as a function of $θ$ with
 the row fixed: $θ$ for $d\_i = 1$, $1 - θ$ for $d\_i = 0$, the factor drawn on
 the previous slide.
 
-Derivation. By Bayes' theorem on all $i$ rows,
-$p(θ \mid d\_1, \ldots, d\_i) \propto p(d\_1, \ldots, d\_i \mid θ)\\, p(θ)$. The
-chain rule splits the likelihood into
-$p(d\_i \mid θ, d\_1, \ldots, d\_{i-1}) \cdot p(d\_1, \ldots, d\_{i-1} \mid θ)$.
-Independence given $θ$ drops the earlier rows from the first factor, and the
-second factor times $p(θ)$ is, up to a constant, the posterior after $i - 1$
-rows. Applied to all $n$ rows: $p(θ \mid D) \propto p(θ) \prod\_i p(d\_i \mid θ)$,
-the same as one update on all the data, in any order.
+The derivation. Line 1 is Bayes' theorem with the $i$ rows as the evidence;
+$p(d\_{1:i})$ does not depend on $θ$ and is absorbed into $\propto$. Line 2 is
+the chain rule of
+<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>,
+$p(A, B \mid C) = p(A \mid B, C)\\, p(B \mid C)$ with $A = d\_i$,
+$B = d\_{1:i-1}$, $C = θ$; it holds for any distribution. Line 3 is the
+assumption: given $θ$, the earlier rows carry no information about row $i$,
+and all rows share the same $θ$. Line 4 is Bayes' theorem on the first
+$i - 1$ rows: $p(d\_{1:i-1} \mid θ)\\, p(θ) = p(θ \mid d\_{1:i-1})\\, p(d\_{1:i-1})$.
+Without line 3 the factor $p(d\_i \mid θ, d\_{1:i-1})$ depends on all earlier
+rows, so they must be kept; with it the past enters only through the current
+posterior. A product does not depend on the order or grouping of its
+factors, hence the last line of the box.
 
-The evidence $p(d\_i \mid d\_1, \ldots, d\_{i-1}) = \int\_0^1 p(d\_i \mid θ)\\,
-p(θ \mid d\_1, \ldots, d\_{i-1})\\, dθ$ does not depend on $θ$ and only rescales
-the curve to area 1. It is the probability of the next row given the earlier
-ones, the posterior predictive; for $d\_i = 1$ it is the mean of the current
-belief, the probability that the next fraud comes from a new device.
+The evidence $p(d\_i \mid d\_{1:i-1}) = \int\_0^1 p(d\_i \mid θ)\\,
+p(θ \mid d\_{1:i-1})\\, dθ$ only rescales the curve to area 1. It is the
+probability of the next row given the earlier ones, the posterior predictive;
+for $d\_i = 1$ it is the mean of the current belief, the probability that the
+next fraud comes from a new device.
 
 Independent given $θ$ is not independent: once $θ$ is known, an earlier row
 says nothing about the next, but without knowing $θ$ every row shifts the
 belief about $θ$ and with it the expectation for the next row; this dependence
-is what learning uses. Identically distributed: every row has the same $θ$. The
-condition is violated by duplicated rows or several transactions of one fraud
-case, which would be counted as separate evidence
-(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>). It is the same kind of
-assumption as the naive one, about rows given $θ$ instead of attributes given
-the class.
+is what learning uses. The condition is violated by duplicated rows or several
+transactions of one fraud case, which would be counted as separate evidence:
+100 users each logged 10 times and updated as 1,000 rows give
+$\mathrm{Beta}(301, 701)$ instead of $\mathrm{Beta}(31, 71)$, a posterior about
+$\sqrt{10} \approx 3$ times too narrow — over-confident, with nearly the same
+mean. It is the same kind of assumption as the naive one, about rows given $θ$
+instead of attributes given the class (Counting Evidence Twice), and it also
+requires $θ$ to stay fixed: if the share drifts, old rows outvote new ones.
 
 --
 
 ## Why the Update Is Counting
 
+| | **general** — any model of the rows | **this example** |
+|---|---|---|
+| rows | **independent given $θ$**, the same $θ$ for all | device flags of different frauds |
+| likelihood of a row | any $p(d\_i \mid θ)$ | **Bernoulli**: $θ^{d\_i}(1 - θ)^{1 - d\_i}$, $d\_i = x\_{i,\text{dev}} \in \\{0, 1\\}$ |
+| prior | any $p(θ)$ | **flat** on $[0, 1]$ |
+
 
 <div class="grid-2">
 
 
-<div class="card">
+<div class="card fragment">
 
 ### Sequential updating
-Holds for **any** model of the rows. Needs Bayes' theorem and rows
-**conditionally independent given $θ$**. Gives: the posterior after row $i$ is
+From the **general** column: for any model, the posterior after row $i$ is
 the prior for row $i + 1$.
 
 </div>
@@ -4052,167 +4144,39 @@ the prior for row $i + 1$.
 <div class="card fragment">
 
 ### Counting
-Holds for the **Bernoulli** model. Its likelihood depends on the rows only
-through the counts, and the belief keeps its form $θ^{h} (1 - θ)^{m}$: a row
-adds 1 to $h$ or $m$.
+From the **example** column: the belief keeps the form $θ^{h}(1 - θ)^{m}$, and
+a row adds 1 to $h$ or $m$.
 
 </div>
 
-
-</div>
-
-
-
-<div class="fragment c-example">
-
-60 of 100 frauds from a new device give $θ^{60} (1 - θ)^{40}$; the 101st,
-$θ^{61} (1 - θ)^{40}$. A normal amount keeps $n$, $\sum x$, $\sum x^2$ instead.
 
 </div>
 
 
 Notes:
 The two principles are independent. Sequential updating follows from Bayes'
-theorem and conditional independence alone; it holds for any likelihood, also
-one for which the belief has no closed form and must be kept as a whole curve.
-That the update reduces to counting follows from the Bernoulli likelihood. The
-likelihood of all $n$ rows is
-$\prod\_i θ^{d\_i} (1 - θ)^{1 - d\_i} = θ^{h} (1 - θ)^{m}$ with
-$h = \sum\_i d\_i$ and $m = n - h$: the order of the rows and everything but
-the two counts drop out. And because the flat prior, and every belief of the
-form $θ^{h} (1 - θ)^{m}$, multiplied by $θ$ or $1 - θ$ stays of that form, the
-belief is described by two numbers at every step. The next two slides name
-both facts: the curve is a Beta distribution, a prior whose posterior stays of
-its form is conjugate, and the counts are a sufficient statistic.
+theorem, the chain rule and conditional independence alone (previous slide);
+it holds for any likelihood and any prior, also when the belief has no closed
+form. Counting follows from the example's choices. The likelihood of all $n$
+rows is $\prod\_i θ^{d\_i}(1 - θ)^{1 - d\_i} = θ^{h}(1 - θ)^{m}$ with
+$h = \sum\_i d\_i$ and $m = n - h$, and the flat prior multiplies it by 1, so the
+belief after $h$ new and $m$ other devices is $θ^{h}(1 - θ)^{m}$; a new device
+multiplies by $θ$ and adds 1 to $h$, another by $1 - θ$ and adds 1 to $m$.
+Example: 60 of 100 frauds give $θ^{60}(1 - θ)^{40}$; the 101st, from a new
+device, $θ^{61}(1 - θ)^{40}$.
 
-For a categorical attribute with $k$ values the same holds with $k$ counts.
-For a normal attribute the sufficient statistics are $n$, $\sum x$ and
-$\sum x^2$, from which mean and spread follow; the fitted normals of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> can therefore also be updated
-row by row.
+With a normal likelihood or a different prior the same update holds, only the
+curves change; the next two slides ask what then has to be stored. For a
+categorical attribute with $k$ values the counting holds with $k$ counts.
 
 --
 
-## A Prior That Behaves Like Counts
-
-
-<div class="c-definition">
-
-**Beta prior.** $p(\theta) \propto \theta^{a-1}(1-\theta)^{b-1}$ on $[0, 1]$,
-written $\mathrm{Beta}(a, b)$. $\mathrm{Beta}(1,1)$ is flat: every $\theta$
-equally plausible.
-
-</div>
-
-
-Multiply by the likelihood $\theta^{h}(1-\theta)^{m}$ of $h$ ones and $m$ zeros:
-
-$$
-p(\theta \mid D) \propto \theta^{a+h-1}(1-\theta)^{b+m-1}
-\quad\Longrightarrow\quad
-\theta \mid D \sim \mathrm{Beta}(a + h,\enspace  b + m)
-$$
-
-
-<div class="c-insight">
-
-The update is **adding counts**: $a$ and $b$ act like ones and zeros seen
-before the data. The flat start of the fraud rows is $\mathrm{Beta}(1, 1)$, its
-belief $θ^{h}(1 - θ)^{m}$ is $\mathrm{Beta}(h + 1,\ m + 1)$.
-
-</div>
-
-
-Notes:
-The normalising constant of $\mathrm{Beta}(a, b)$ is
-$B(a, b) = \Gamma(a)\Gamma(b)/\Gamma(a + b)$, but it never has to be computed
-for the update: prior and likelihood are both of the form
-$\theta^{\cdot}(1 - \theta)^{\cdot}$, so their product is again of that form
-and the exponents add. The posterior is identified by its shape alone.
-
-The parameters act as pseudo-counts: $\mathrm{Beta}(a, b)$ behaves like
-$a - 1$ ones and $b - 1$ zeros already seen in terms of the peak, or $a$ and
-$b$ in terms of the mean $a/(a + b)$. A prior with $a + b = 2$ is outweighed by
-1,000 real observations. Conjugate priors exist for other likelihoods too,
-e.g. the Dirichlet for categorical data and the normal for the mean of normal
-data with known variance.
-
---
-
-<!-- .slide: class="smaller" -->
-
-## Conjugate Prior and Sufficient Statistic
-
-
-<div class="c-definition">
-
-- A family of priors is **conjugate** to a likelihood if, for every data set,
-  the posterior lies in the same family.
-- A statistic $T(D)$ is **sufficient** for $\theta$ if the likelihood depends
-  on the data only through it: $p(D \mid \theta) = g\big(T(D), \theta\big)\\, k(D)$.
-
-</div>
-
-
-
-<div class="fragment c-important">
-
-**Theorem.** For $n$ Bernoulli observations with $h$ ones and $m = n - h$
-zeros, $T(D) = (h, m)$ is sufficient, and the Beta family is conjugate:
-$\mathrm{Beta}(a, b) \to \mathrm{Beta}(a + h,\ b + m)$.
-
-</div>
-
-
-
-<div class="fragment">
-
-| the fraud rows, informally | formally |
-|---|---|
-| every $θ$ equally plausible | prior $\mathrm{Beta}(1, 1)$ |
-| belief $θ^{h} (1 - θ)^{m}$; a row adds 1 to $h$ or $m$ | posterior $\mathrm{Beta}(h + 1,\ m + 1)$, conjugate |
-| the counts are all the data contribute | $(h, m)$ is sufficient |
-
-</div>
-
-
-Notes:
-Proof of the theorem. The likelihood of $n$ independent Bernoulli observations
-is $p(D \mid \theta) = \prod\_i \theta^{d\_i} (1 - \theta)^{1 - d\_i} =
-\theta^{h} (1 - \theta)^{m}$, so $g(T, \theta) = \theta^{h}(1 - \theta)^{m}$ and
-$k(D) = 1$: $(h, m)$ is sufficient. Multiplied by a $\mathrm{Beta}(a, b)$
-density, $\theta^{a-1}(1 - \theta)^{b-1}$, it gives
-$\theta^{a+h-1}(1 - \theta)^{b+m-1}$, the shape of $\mathrm{Beta}(a + h, b + m)$;
-the normalising constant follows from the shape. One observation adds 1 to $a$
-or $b$, which is the sequential update of "One Fraud Row at a Time".
-
-The factorisation criterion $p(D \mid \theta) = g(T(D), \theta)\\, k(D)$ is the
-Fisher–Neyman factorisation theorem; equivalently, the posterior depends on the
-data only through $T(D)$, for every prior. Sufficiency is a property of the
-likelihood; conjugacy is a property of a prior family relative to a likelihood.
-They go together here: a fixed number of sufficient statistics is what lets a
-conjugate family describe every posterior with a fixed number of parameters.
-Other conjugate pairs: Dirichlet and categorical (sufficient: the $k$ counts),
-normal and the mean of a normal with known variance (sufficient: $n$ and
-$\sum\_i d\_i$).
-
-The table collects the previous slides: the flat prior is $\mathrm{Beta}(1, 1)$;
-the belief $\theta^{h}(1 - \theta)^{m}$ after $h$ new and $m$ other devices
-among the fraud rows is $\mathrm{Beta}(h + 1, m + 1)$; its peak $h/(h + m)$ is
-the count share, its mean $(h + 1)/(n + 2)$ the Laplace estimate of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Naive Bayes</a>.
-
---
-
-## An Unknown Number, Ten Observations
-
-With 100 frauds the belief is narrow. With few rows, *how sure* matters: a new
-feature went live, and of the first **10 users**, **3 came back**.
+## What Must Be Stored? The Sufficient Statistic
 
 
 <div class="q">
 
-What is $p$, the probability that a user comes back — and how sure are we?
+Flat prior, 100 fraud rows. To update with row 101, must we keep the 100 rows?
 
 </div>
 
@@ -4220,29 +4184,47 @@ What is $p$, the probability that a user comes back — and how sure are we?
 
 <div class="fragment">
 
+$$
+p(θ \mid D) \propto \underbrace{1}\_{\text{flat prior}} \cdot \underbrace{θ^{60}(1 - θ)^{40}}\_{\text{the 100 rows}}
+\qquad \xrightarrow{\text{row 101: new device}} \qquad
+1 \cdot θ^{61}(1 - θ)^{40}
+$$
 
-<div class="grid-2-3">
-
-
-<div class="card muted">
-
-<span class="eyebrow">What a confidence interval can say</span>
-
-$\hat{p} = 0.3$, standard error $\approx 0.14$, a 95% interval of roughly
-$[0.02, 0.58]$ — about the *procedure*, not about $p$.
+No: the **prior**, unchanged, and **two counts**, $h = 60$ and $m = 40$.
 
 </div>
 
 
-<div class="c-important">
 
-<span class="eyebrow">What the posterior can say</span>
+<div class="grid-3-2">
 
-"$p$ is probably between 0.1 and 0.6, most likely around 0.3" — a statement
-**about $p$**.
+
+<div class="c-definition fragment">
+
+A statistic $T(D)$ is **sufficient** for $θ$ if the likelihood factorises as
+
+$$
+p(D \mid θ) = \underbrace{g\big(T(D), θ\big)}\_{θ \text{ only with } T(D)} \cdot \underbrace{k(D)}\_{\text{no } θ}
+$$
+
+In Bayes' rule $k(D)$ cancels, for every prior:
+
+$$
+p(θ \mid D) \propto p(θ)\\, g\big(T(D), θ\big)
+$$
 
 </div>
 
+
+<div class="c-example fragment">
+
+<span class="eyebrow">The fraud rows</span>
+
+$T(D) = (h, m)$
+
+$g = θ^{h}(1 - θ)^{m}$, $\ k(D) = 1$
+
+Normal amounts: $\big(n, \sum x, \sum x^2\big)$
 
 </div>
 
@@ -4251,575 +4233,211 @@ $[0.02, 0.58]$ — about the *procedure*, not about $p$.
 
 
 Notes:
-The frequentist numbers: $\hat{p} = 3/10 = 0.3$,
-$\mathrm{SE} = \sqrt{0.3 \cdot 0.7/10} \approx 0.145$, and the normal-approximation
-(Wald) interval $0.3 \pm 1.96 \cdot 0.145 = [0.016, 0.584]$. The normal
-approximation is poor at $n = 10$: the binomial is discrete and, for $p$ away
-from 0.5, skewed, and the Wald interval is known to cover less often than its
-nominal 95% for small $n$. With 0 of 10 it would even give the degenerate
-interval $[0, 0]$ — the confidence-interval version of the zero veto.
+$g$ is the part of the likelihood that involves $θ$; it may use the data only
+through $T(D)$. $k(D)$ collects everything else and does not involve $θ$. For
+the Bernoulli rows the likelihood of one ordered sequence is
+$θ^{h}(1 - θ)^{m}$, so $g = θ^{h}(1 - θ)^{m}$ and $k(D) = 1$: the order of the
+rows and everything but the two counts drop out. Had we recorded only the
+counts, not the order, the likelihood would be $\binom{n}{h}θ^{h}(1 - θ)^{m}$,
+with $k = \binom{n}{h}$ — again free of $θ$. The factorisation criterion is the
+Fisher–Neyman theorem. Because $k(D)$ cancels against the normalising constant
+$p(D)$, the posterior depends on the data only through $T(D)$, whatever the
+prior: prior and $T$ together determine the posterior; the rows themselves can
+be discarded. The prior enters only as the factor $p(θ)$; sufficiency is a
+property of the likelihood alone. A deployed model can therefore learn from each newly labelled
+transaction without keeping the training table: per binary attribute and class
+it stores two counts.
 
-The confidence interval forbids the sentence "p lies in this interval with
-probability 0.95", because $p$ is treated as a fixed number. The posterior
-describes the uncertainty about $p$ with a probability distribution, as for
-any other unknown quantity; the sentence then becomes a valid statement about
-that distribution. The posterior after 3 of 10 under a flat prior is
-$\mathrm{Beta}(4, 8)$; the next slide reads it.
+For a normal amount the log-likelihood
+$-\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum\_i (d\_i - \mu)^2$
+depends on the data through $n$, $\sum\_i d\_i$ and $\sum\_i d\_i^2$ (expand the
+square), so the fitted normals of
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> can also be updated row by row.
+Sufficiency is a property of the likelihood; which prior is used is a
+separate choice, the next slide.
+
+--
+
+## A Prior That Keeps Its Form: Beta
+
+
+<div class="c-definition">
+
+The **Beta distribution** on $[0, 1]$, with parameters $a, b > 0$:
+
+$\mathrm{Beta}(θ \mid a, b) = θ^{a-1}(1 - θ)^{b-1} / B(a, b)$, $\ B(a, b)$ the normalising constant, mean $\frac{a}{a + b}$.
+
+</div>
+
+
+
+<div class="fragment">
+
+| prior $p(θ)$ | $\times$ likelihood $p(D \mid θ)$ | $=$ posterior, up to a constant | posterior |
+|---|---|---|---|
+| flat: $θ^{0}(1 - θ)^{0}$ | $θ^{h}(1 - θ)^{m}$ | $θ^{h}(1 - θ)^{m}$ | $\mathrm{Beta}(1 + h,\ 1 + m)$ |
+| $\mathrm{Beta}(a, b)$: $θ^{a-1}(1 - θ)^{b-1}$ | $θ^{h}(1 - θ)^{m}$ | $θ^{a+h-1}(1 - θ)^{b+m-1}$ | $\mathrm{Beta}(a + h,\ b + m)$ |
+| bump: $e^{-(θ - 0.5)^2 / 2s^2}$ | $θ^{h}(1 - θ)^{m}$ | $θ^{h}(1 - θ)^{m}\\, e^{-(θ - 0.5)^2 / 2s^2}$ | not a named distribution |
+
+</div>
+
+
+
+<div class="fragment c-definition">
+
+**Conjugate** prior: the posterior stays in the prior's family (Beta for
+Bernoulli). $a, b$ come from the prior, $h, m$ from the likelihood: $a$ and $b$
+act like ones and zeros seen **before** the data.
+
+</div>
+
+
+Notes:
+The Beta distribution is the standard distribution for a probability: its
+support is $[0, 1]$, and $a$, $b$ set its shape. $\mathrm{Beta}(1, 1)$ is
+uniform; $a = b > 1$ is symmetric around 0.5 and narrower the larger $a + b$
+($\mathrm{Beta}(10, 10)$ has standard deviation 0.11); $a < b$ shifts the mass
+towards 0. The variance is $ab / \big((a + b)^2 (a + b + 1)\big)$ and the mode
+$(a - 1)/(a + b - 2)$ for $a, b > 1$. $B(a, b) = \int\_0^1 θ^{a-1}(1 - θ)^{b-1}\\, dθ
+= \Gamma(a)\Gamma(b)/\Gamma(a + b)$.
+
+In every row the posterior is the prior times $θ^{h}(1 - θ)^{m}$, so two counts
+suffice in all three (previous slide). The difference is what the product is.
+For a prior of the form $θ^{a-1}(1 - θ)^{b-1}$ the exponents add and the
+posterior is again a Beta: the prior's two parameters and the two counts merge
+into two numbers, and mode, mean and interval follow from formulas or a Beta
+table. For the bump the product belongs to no fixed family; its normaliser,
+mean and interval must be computed numerically, for instance on a grid of $θ$
+values (each multiplied by the likelihood and renormalised). A grid works for
+any prior and likelihood but needs $k^d$ points for $d$ parameters. An analyst
+who believes $θ$ is around one half can state it within the family, e.g.
+$\mathrm{Beta}(10, 10)$, the analyst of "MLE and MAP as the Data Grow"
+(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>).
+
+Theorem and proof. For $n$ Bernoulli rows with $h$ ones and $m$ zeros, the
+likelihood $θ^{h}(1 - θ)^{m}$ times a $\mathrm{Beta}(a, b)$ density gives
+$θ^{a+h-1}(1 - θ)^{b+m-1}$, the shape of $\mathrm{Beta}(a + h, b + m)$; the
+normalising constant $B(a, b) = \Gamma(a)\Gamma(b)/\Gamma(a + b)$ follows from
+the shape and never has to be computed for the update. One row adds 1 to $a$
+or $b$, the update of "One Fraud Row at a Time". Conjugacy is a property of a
+prior family relative to a likelihood; a fixed number of sufficient statistics
+is what lets a conjugate family describe every posterior with a fixed number
+of parameters.
+
+The parameters act as pseudo-counts: $\mathrm{Beta}(a, b)$ behaves like
+$a - 1$ ones and $b - 1$ zeros already seen in terms of the peak, or $a$ and
+$b$ in terms of the mean $a/(a + b)$. A prior with $a + b = 2$ is outweighed by
+1,000 real observations. Other conjugate pairs: Dirichlet and categorical
+(sufficient: the $k$ counts), normal and the mean of a normal with known
+variance (sufficient: $n$ and $\sum\_i d\_i$).
+
+--
+
+## Mini-Exercise
+
+Analyst A: prior $\mathrm{Beta}(2, 2)$, then 8 of 10 fraud rows with a new
+device. Analyst B: flat prior, sees the same 10 rows — and before them one
+fraud row with a new device and one without.
+
+
+<div class="q">
+
+Do A and B end at the same posterior?
+
+</div>
+
+
+
+<div class="fragment">
+
+**Yes**: both reach $\mathrm{Beta}(10, 4)$. A's $\mathrm{Beta}(2, 2)$ is the
+flat prior after one row with and one without — a Beta prior acts like rows
+seen before the data.
+
+</div>
+
+
+Notes:
+A: $\mathrm{Beta}(2 + 8,\ 2 + 2) = \mathrm{Beta}(10, 4)$. B:
+$\mathrm{Beta}(1, 1)$ after 9 rows with and 3 without a new device,
+$\mathrm{Beta}(1 + 9,\ 1 + 3) = \mathrm{Beta}(10, 4)$. In terms of the
+belief's shape $θ^{a-1}(1 - θ)^{b-1}$, $\mathrm{Beta}(a, b)$ is the flat prior
+after $a - 1$ ones and $b - 1$ zeros; the order of the rows does not matter
+("Prior, Likelihood and Posterior, Row by Row").
+
+The prior pulls towards one half: the share of the 10 rows is 0.8, the
+posterior's peak $9/12 = 0.75$ and its mean $10/14 \approx 0.71$
+(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>). The prior's weight is
+$(a + b)/(a + b + n)$, so it washes out: with 80 of 100 the mean would be
+$82/104 \approx 0.79$. A prior is a stated assumption that can be argued
+with; where it is 0, no data can correct it. Pulling an estimate towards a
+default value is called shrinkage; a prior centred on zero weights
+corresponds to a penalty on large weights, which is how
+<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a> reads weight decay.
+
+--
+
+## Takeaway
+
+
+<div class="takeaway">
+
+An unknown parameter is just another unknown: give it a **prior** and condition
+on the data. By the chain rule, and if the rows are independent given $θ$, the
+update goes **one row at a time**. The data enter only through a **sufficient
+statistic** — for yes/no rows, two counts — and a **conjugate** (Beta) prior
+keeps the posterior a Beta: a step is **adding a count**, which is why naive
+Bayes fits by counting.
+
+</div>
+
+
+---
+
+<!-- .slide: class="module-slide" -->
+
+# Keep the Peak: MLE and MAP
+
+
+<div class="guiding-question">
+
+**Guiding Question:** A share from 10 rows: how sure is it — and what is lost
+when we keep only the most probable value?
+
+</div>
+
 
 --
 
 ## What the Posterior Gives You
 
-After 3 of 10, with a flat prior: $\theta \mid D \sim \mathrm{Beta}(4, 8)$.
-
-| question | answer | from |
-|---|---|---|
-| most plausible $p$ | $0.30 = h/n$ | the peak (mode) |
-| best guess on average | $0.33$ | the posterior mean $\frac{a+h}{a+b+n}$ |
-| where is $p$, 95%? | $[0.11,\ 0.61]$ | a **credible interval** |
-| after 1,000 users, 300 back | $[0.27,\ 0.33]$ | same model, more data |
-
-
-<div class="c-note">
-
-The peak under a flat prior is exactly $h/n$. **<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the peak</a>** keeps only this peak
-and calls it maximum likelihood — shortcut 2 of the course.
-
-</div>
-
-
-Notes:
-All rows follow from $\mathrm{Beta}(4, 8)$. Mode: $(a - 1)/(a + b - 2) = 3/10$.
-Mean: $4/12 \approx 0.33$; it lies to the right of the mode because the
-posterior is right-skewed. The 95% interval is the equal-tailed one, from the
-2.5% and 97.5% quantiles: $[0.109, 0.610]$. It supports the statement "$p$
-lies in $[0.11, 0.61]$ with probability 0.95", given the prior and the model.
-A highest-density interval, the shortest interval with 95% probability, is a
-common alternative and differs slightly for skewed posteriors.
-
-With 300 of 1,000 the posterior is $\mathrm{Beta}(301, 701)$, interval
-$[0.272, 0.329]$. The posterior standard deviation falls from 0.131 to 0.0145,
-a factor of about 9 for 100 times the data, close to the $1/\sqrt{n}$ law.
-Under a flat prior the posterior is proportional to the likelihood, so the
-mode equals the maximum-likelihood estimate $h/n$. For the fraud device attribute,
-60 of 100, the posterior $\mathrm{Beta}(61, 41)$ has the 95% interval
-$[0.50, 0.69]$.
-
---
-
-## How Much Does the Prior Matter?
-
-Two analysts: one with a flat prior $\mathrm{Beta}(1,1)$, one convinced that
-$p$ is near a half, $\mathrm{Beta}(10,10)$.
-
-<div class="viz viz-xl" data-viz="math/prior-washout" data-steps="1"
- data-params='{"priors": [[1, 1], [10, 10]], "datasets": [[3, 10], [300, 1000]], "xLabel": "θ = P(user returns)"}'></div>
-
-
-<div class="c-important">
-
-With little data the prior matters; with enough data the analysts **agree**.
-A prior is a stated assumption — it can be argued with, and it washes out.
-
-</div>
-
-
-Notes:
-Step 0 shows the posteriors after 3 of 10, step 1 adds 300 of 1,000; each
-panel has its own height scale. "Near a half" prior: $\mathrm{Beta}(10 + 3, 10 + 7) = \mathrm{Beta}(13, 17)$,
-mean $13/30 \approx 0.43$; with 300 of 1,000, $\mathrm{Beta}(310, 710)$, mean
-$310/1020 \approx 0.304$. Flat prior: means $4/12 \approx 0.33$ and
-$301/1002 \approx 0.300$.
-
-The posterior mean is a weighted average of prior mean and observed
-proportion: $\frac{a + h}{a + b + n} = \frac{a + b}{a + b + n} \cdot \frac{a}{a + b} + \frac{n}{a + b + n} \cdot \frac{h}{n}$.
-The prior's weight is $(a + b)/(a + b + n)$: for $\mathrm{Beta}(10, 10)$ it is
-$20/30$ with 10 observations and $20/1020 \approx 2\\%$ with 1,000. The prior is
-an explicit modelling assumption that can be criticised like any other. Where
-data are scarce its influence is large, and it is then the only additional
-information available. A prior that assigns zero density to some region can
-never be corrected there by data.
-
---
-
-## Mini-Exercise
-
-Prior $\mathrm{Beta}(2, 2)$. Of 10 users, **8** come back.
-
-
-<div class="q">
-
-Is the posterior mean above or below $0.8$ — and why?
-
-</div>
-
-
-
-<div class="fragment">
-
-**Below.** The posterior is $\mathrm{Beta}(2+8,\ 2+2) = \mathrm{Beta}(10, 4)$,
-mean $10/14 \approx 0.71$. The prior counts two ones and two zeros, so it
-pulls towards $0.5$ — and the pull fades as data grows.
-
-</div>
-
-
-Notes:
-The posterior is $\mathrm{Beta}(10, 4)$ with mean $10/14 \approx 0.714$ and
-mode $9/12 = 0.75$, both below the observed $0.8$. The weighted-average form
-gives the reason: the mean is
-$\frac{4}{14} \cdot 0.5 + \frac{10}{14} \cdot 0.8 \approx 0.714$, a compromise
-between the prior mean 0.5 (weight $4/14$) and the data (weight $10/14$). With
-80 of 100 the mean would be $82/104 \approx 0.79$.
-
-Pulling an estimate towards a default value is called shrinkage. The same
-effect appears as regularisation in model fitting: a prior centred on zero
-weights corresponds to a penalty on large weights, which is how
-<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a> reads weight decay.
-
---
-
-## Two Ways to Answer "Where Is p?"
-
-| | random | the 95% interval | needs |
-|---|---|---|---|
-| **Frequentist** | the data; $p$ is fixed | a **procedure** that catches $p$ in 95% of samples — about this one interval, no probability statement | nothing but the sampling model |
-| **Bayesian** | $p$; the data is fixed | "$p$ lies in this interval with probability 0.95" — a true sentence about $p$ | a **prior**: what we believed about $p$ before the data |
-
-
-<div class="c-insight">
-
-The axioms are the same; the question is not. The rest of the course mostly
-takes the second road — and <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Keep the peak</a> starts with its cheapest version: keep
-only the peak.
-
-</div>
-
-
-Notes:
-Both schools use the same probability axioms but assign probabilities to
-different things. Frequentist statistics assigns them only to repeatable
-random events, here the data; a parameter is fixed, so statements about it are
-statements about procedures (coverage, error rates). Bayesian statistics
-assigns probabilities to any uncertain quantity, including a parameter, and
-conditions on the observed data. The confidence interval needs no prior and
-makes the weaker, procedural statement; the credible interval makes the direct
-statement about $p$ and requires a prior.
-
-With a flat prior and much data the two nearly coincide numerically: for 300
-of 1,000 the credible interval is $[0.272, 0.329]$ and the Wald interval
-$0.3 \pm 1.96 \cdot 0.0145 = [0.272, 0.328]$. This follows from the
-Bernstein–von Mises theorem: for large $n$ the posterior is approximately
-normal around the maximum-likelihood estimate with the same spread as its
-sampling distribution. For small $n$, or an informative prior, the two
-intervals differ, as for 3 of 10.
-
---
-
-## Takeaway
-
-
-<div class="takeaway">
-
-An unknown parameter is just another unknown: give it a **prior**, condition on
-the data, and the **posterior** says what the data justifies — as a peak, a mean
-and an interval. The update can go **one row at a time**: each posterior is the
-prior for the next. For yes/no data a step is **adding a count** — which is why
-naive Bayes fits by counting — and the prior's influence fades as data grows.
-
-</div>
-
-
---
-
-## Sequential Updating of a Class and of a Parameter
-
-
-<div class="q">
-
-Odds and log-odds multiplied a transaction's odds attribute by attribute; the belief
-about $θ$ grew row by row. Is that the same rule?
-
-</div>
-
-
-
-<div class="fragment">
-
-| | unknown | evidence per step | one step | needs |
-|---|---|---|---|---|
-| **classify** | the class $y$ | one attribute $x\_j$ | odds × likelihood ratio | attributes independent given $y$ |
-| **learn a share** | $θ$ | one observation $d\_i$ | +1 to $a$ or $b$ | observations independent given $θ$ |
-| **learn any model** | $θ$ | one observation $d\_i$ | × $p(d\_i \mid θ)$, normalise | observations independent given $θ$ |
-
-</div>
-
-
-
-<div class="fragment c-insight">
-
-One rule: **posterior ∝ likelihood of the new evidence × previous posterior**.
-Only the unknown changes, and the evidence must be independent **given that
-unknown**.
-
-</div>
-
-
-Notes:
-Classify: the fraud odds of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> start
-at the prior odds 1/999 and are multiplied by the likelihood ratio of each binary attribute,
-6 (new device), 14 (foreign IP) and 2.5 (night), giving 84/999 after two binary attributes
-and 210/999, 17.4%, after three. Each intermediate odds is the prior for the
-next binary attribute. Learn a share: the Beta posterior of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> starts at $\mathrm{Beta}(1, 1)$
-and adds 1 to $a$ for a yes and to $b$ for a no, ending at $\mathrm{Beta}(4, 8)$
-after 3 of 10. Learn any model: the same step with the model's likelihood
-$p(d\_i \mid θ)$, computed on a grid two slides on.
-
-The two updates differ only in what is unknown. The class belongs to one
-transaction and takes two values, so its distribution is two numbers, or one
-odds. The parameter is shared by all rows and takes values in an interval, so
-its distribution is a density. In each case the condition is the one under
-which the evidence factor of a step does not depend on the earlier evidence:
-for the class, conditional independence of the attributes given $y$ (the naive
-Bayes assumption); for the parameter, of the observations given $θ$.
-<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a> stated the rule for
-events; it holds for any unknown.
-
-Naive Bayes uses both: training updates the shares row by row ("One Fraud Row
-at a Time"), prediction updates the class attribute by attribute.
-
---
-
-## Dependent Observations Are Counted Twice
-
-
-<div class="q">
-
-100 users, 30 came back, but every user was logged **10 times**. Updated as
-1,000 independent rows, how much too narrow is the posterior?
-
-</div>
-
-
-
-<div class="fragment">
-
-
-<div class="grid-2-3">
-
-
-<div class="card muted">
-
-<span class="eyebrow">1,000 rows, as if independent</span>
-
-$\mathrm{Beta}(301, 701)$: 95% in $[0.27,\ 0.33]$
-
-</div>
-
-
-<div class="c-important">
-
-<span class="eyebrow">100 users, each counted once</span>
-
-$\mathrm{Beta}(31, 71)$: 95% in $[0.22,\ 0.40]$, about **3 times** wider
-($\sqrt{10}$)
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-<div class="fragment c-warning">
-
-A copy carries no new information, but the update counts it as new: the
-posterior is **over-confident**. Correlated binary attributes in naive Bayes make the same
-error.
-
-</div>
-
-
-Notes:
-Independent given $θ$ means: once $θ$ is known, one observation says nothing
-about the next. Ten log entries of the same user violate it: given $θ$ they are
-one draw, not ten. Treating them as ten multiplies the likelihood of each user
-by itself ten times, $p(D \mid θ)^{10}$, so the posterior is the correct one
-raised to the tenth power (as a function of $θ$, then normalised); for large
-$n$ this shrinks its standard deviation by $\sqrt{10} \approx 3.2$. Here
-0.0145 against 0.0453, a factor of 3.1. The mean is barely affected (0.300
-against 0.304): the estimate is right, the stated certainty is not.
-
-The same violation occurs with duplicated records, several transactions of one
-customer, and time series in which neighbouring observations are alike (a fraud
-wave). Remedies are to remove the copies, to model the group explicitly (one
-parameter per customer drawn from a shared distribution, drawn as a plate in
-<a href="/courses/probabilistic-machine-learning/lecture/l05-bayesian-networks/">Lecture 05</a>), or to weight each group as one
-observation. "Counting Evidence Twice" in
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> is the attribute-level
-version: correlated binary attributes within one transaction, there 0.5% against 4%.
-
---
-
-## When Sequential Updating Works
-
-
-<div class="q">
-
-Copies broke the update. What else must hold for "the posterior is the next
-prior" to give the right answer?
-
-</div>
-
-
-
-<div class="fragment">
-
-
-<div class="marks-yes">
-
-- **Independent given $θ$**: no copies, no clusters (previous slide).
-- **$θ$ stays fixed**: one value for all observations. If the share drifts,
-  the old rows outvote the new ones.
-- **The whole posterior is carried on**: both counts, not only the share. A
-  peak alone has lost how certain it was.
-- **The prior excludes nothing possible**: where it is 0, every product
-  stays 0.
-
-</div>
-
-
-</div>
-
-
-
-<div class="fragment c-insight">
-
-Then order and batching do not matter: one at a time, in blocks or all at
-once, the posterior is the same.
-
-</div>
-
-
-Notes:
-Drift. 1,000 users return with $θ = 0.3$, then the feature changes and 100
-users return with $θ = 0.6$. With a flat prior the expected posterior mean is
-$(300 + 60 + 1)/(1{,}100 + 2) = 0.33$, with a standard deviation of about 0.014:
-confident and wrong, because all 1,100 rows count equally although only the
-last 100 describe the present $θ$. A forgetting factor multiplies both counts
-by $λ < 1$ before every update, so the posterior rests on about $1/(1 - λ)$
-recent rows; with $λ = 0.99$ the mean after the change is 0.49 and moving
-towards 0.6, on an effective 100 rows. This is no longer the Bayesian update
-of a fixed $θ$ but of a $θ$ assumed to change slowly. The prediction of the
-bank's fraud model faces the same issue: fraud patterns change, and the counts
-of last year weigh in.
-
-Carrying on the peak. $\mathrm{Beta}(4, 8)$ (3 of 10) and
-$\mathrm{Beta}(301, 701)$ (300 of 1,000) have nearly the same peak, 0.30. One
-more returning user moves the first mean from 0.33 to $5/13 = 0.38$, the second
-from 0.300 to $302/1{,}003 = 0.301$. A share without its counts cannot be
-updated correctly; this is what <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> drops.
-For other models the whole posterior means a whole distribution, which a grid
-or a conjugate family can represent.
-
-Prior zeros. If the prior gives $θ > 0.5$ density 0, the posterior is 0 there
-for any data: with 600 of 1,000 returning it piles up at 0.5. Assigning
-probability 0 only to the impossible is known as Cromwell's rule; the zero
-veto of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> is the same
-effect on a fitted share.
-
---
-
-## Updating on a Grid
+$θ = P(\text{foreign card} \mid \text{fraud})$. Of the first 10 fraud rows, 3
+used a foreign card; with a flat prior the posterior is $\mathrm{Beta}(4, 8)$.
 
 
 <div class="grid-2">
 
 
-<div class="c-algorithm">
-
-1. Lay $θ$ on a grid; give each point its prior weight.
-2. For an observation, multiply every weight by $p(d\_i \mid θ)$.
-3. Divide by the sum: the posterior, and the prior for the next observation.
-
-</div>
-
-
 <div class="column">
 
-Flat prior, three users: ✗ ✓ ✗
-
-| $θ$ | 0.1 | 0.3 | 0.5 | 0.7 | 0.9 |
-|---|---|---|---|---|---|
-| prior | .20 | .20 | .20 | .20 | .20 |
-| ✗ $\times (1 - θ)$ | .36 | .28 | .20 | .12 | .04 |
-| ✓ $\times\\, θ$ | .11 | .25 | .29 | .25 | .11 |
-| ✗ $\times (1 - θ)$ | .19 | .35 | .29 | .15 | .02 |
-
-</div>
-
-
-</div>
-
-
-
-<div class="c-insight">
-
-No conjugate prior and no formula: only step 2 knows the model, so **any**
-prior and **any** likelihood work.
-
-</div>
-
-
-Notes:
-First step: the prior weights times $1 - θ$ are 0.18, 0.14, 0.10, 0.06, 0.02,
-sum 0.50; divided by 0.50 they give the second row. Second step: times $θ$,
-0.036, 0.084, 0.100, 0.084, 0.036, sum 0.34. Third step: sum 0.50 again. One
-update on all three at once, $0.2 \cdot θ (1 - θ)^2$ normalised, gives the
-same last row. The probability that the next user returns is
-$\sum\_θ θ \cdot w(θ) = 0.39$ on the grid; the exact posterior
-$\mathrm{Beta}(2, 3)$ has mean 0.40 and peak $1/3$. A finer grid approaches the
-Beta curve, $\mathrm{Beta}(2, 3)$.
-
-The example uses a Bernoulli likelihood only so that the result can be checked
-against the Beta posterior. Step 2 can use any likelihood: a normal density for
-a measured value, or the logistic likelihood of
-<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>, for which no conjugate
-prior exists. The limit is the number of parameters: $k$ grid points per
-parameter and $d$ parameters need $k^d$ points, $10^{10}$ for ten parameters
-at ten points each. Models with many parameters therefore need a conjugate
-prior (Bayesian linear regression,
-<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>), keep only the peak
-(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>), or approximate the posterior
-otherwise.
-
---
-
-## Mini-Exercise
-
-Prior $\mathrm{Beta}(1, 1)$, observations ✓ ✓ ✗.
-
-
-<div class="q">
-
-One analyst updates after each observation, another once on all three. Whose
-posterior is wider?
-
-</div>
-
-
-
-<div class="fragment">
-
-**Neither**: both end at $\mathrm{Beta}(3, 2)$. Each step adds one count, and
-a sum does not depend on how it is split.
-
-</div>
-
-
-Notes:
-$\mathrm{Beta}(1, 1) \to \mathrm{Beta}(2, 1) \to \mathrm{Beta}(3, 1) \to
-\mathrm{Beta}(3, 2)$ one at a time; $\mathrm{Beta}(1 + 2, 1 + 1)$ at once. The
-posterior has mean 0.6 and 95% credible interval $[0.19, 0.93]$. The order
-does not matter either: ✗ ✓ ✓ ends at the same posterior. Both statements
-require the observations to be independent given $θ$; with copies among them
-both analysts would be equally over-confident.
-
---
-
-## Takeaway
-
-
-<div class="takeaway">
-
-Bayes' theorem can be applied **one piece of evidence at a time**: each
-posterior is the prior for the next. The same rule updates a class attribute by attribute
-and a parameter row by row; counting is its special case for a share, and a
-grid computes it for any one-parameter model. It needs the evidence
-independent **given the unknown**, a fixed unknown, the whole posterior carried
-on, and a prior that rules out nothing possible.
-
-</div>
-
-
---
-
-## What Was Counting, Really?
-
-
-<div class="q">
-
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>'s naive Bayes set $P(\text{new device} \mid \text{fraud}) = 60/100$ and
-$P(\text{crypto} \mid \text{fraud}) = 0/100$. Which principle produces these
-numbers — and which one would have avoided the 0?
-
-</div>
-
-
-
-<div class="fragment">
-
-The share is the parameter value under which the observed data are **most
-probable**: the **maximum likelihood estimate**. Smoothing used a prior and
-took the posterior **mean**.
-
-</div>
-
-
-
-<div class="fragment c-note">
-
-Both are readings of the posterior over the parameter just built — one its
-peak, one its mean.
-
-</div>
-
-
-Notes:
-A binary attribute within one class is a Bernoulli variable with unknown parameter
-$\theta = P(x\_j = 1 \mid y)$. For $h$ occurrences among $n$ cases of the
-class, the probability of the observed data is $\theta^h (1 - \theta)^{n - h}$,
-largest at $\theta = h/n$: the share. For $h = 0$ the maximum is at
-$\theta = 0$, which is the zero-frequency problem. Laplace smoothing replaced
-the share by $(h + 1)/(n + 2)$, the mean of the posterior under a flat prior.
-Both readings are taken on the returning-users example of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>, where the whole posterior is
-known and can be plotted. The class means and standard deviations of Gaussian
-naive Bayes (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) are maximum
-likelihood estimates too: for a normal the likelihood is largest at the sample
-mean and at the standard deviation with divisor $n$.
-
---
-
-## One Posterior, Three Readings
-
-
-<div class="grid-figure">
-
-
-<div class="column">
-
-<div class="viz viz-lg" data-viz="ml/posterior-readings"
- data-params='{"posterior": [4, 8], "xLabel": "θ = P(user returns)", "title": "3 of 10 users, flat prior → Beta(4, 8)", "peakName": "peak h/n"}'></div>
+<div class="viz viz-full" data-viz="ml/posterior-readings" data-steps="2"
+ data-params='{"posterior": [4, 8], "xLabel": "θ = P(foreign card | fraud)", "title": "3 of 10, flat prior → Beta(4, 8)", "verdict": false}'></div>
 
 </div>
 
 
 <div class="column middle">
 
-- **peak** $0.30 = h/n$ — the share
-- **mean** $0.33$ — the smoothed value
-- **95% interval** $[0.11, 0.61]$
+| reading of $\mathrm{Beta}(4, 8)$ | value |
+|---|---|
+| peak (mode) | $0.30$ |
+| mean | $0.33$ |
+| 95% credible interval | $[0.11,\ 0.61]$ |
 
 
-<div class="c-insight">
+<div class="fragment q">
 
-Naive Bayes kept only the **peak**. What does that drop — and why does almost
-everyone do it?
+Naive Bayes needs one value of $θ$. Which one?
 
 </div>
 
@@ -4831,23 +4449,110 @@ everyone do it?
 
 
 Notes:
-The posterior of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>: 3 of 10 users
-return, flat prior Beta(1, 1), so the posterior is Beta(1 + 3, 1 + 7) =
+Beta(4, 8) is the flat prior Beta(1, 1) updated by 3 ones and 7 zeros. The
+figure: step 0 the posterior, step 1 its peak, step 2 the mean and the shaded
+95% interval. Mode: $(a - 1)/(a + b - 2) = 3/10$, equal to the share $h/n$
+because the prior is flat. Mean: $4/12 \approx 0.33$, Laplace's
+$(h + 1)/(n + 2)$; it lies to the right of the mode because the posterior is
+right-skewed. The 95% interval is the equal-tailed one, from the 2.5% and
+97.5% quantiles: $[0.109, 0.610]$, standard deviation 0.13. It supports the
+statement "$θ$ lies in $[0.11, 0.61]$ with probability 0.95", given the prior
+and the model. A highest-density interval, the shortest interval with 95%
+probability, is a common alternative and differs slightly for skewed
+posteriors.
+
+With 10 rows the spread is wide; the device share of the 100 fraud rows,
+posterior $\mathrm{Beta}(61, 41)$, had the interval $[0.50, 0.69]$. The same
+situation arises inside naive Bayes for every rare attribute value or small
+class: a share computed from a handful of rows enters the classifier as if it
+were exact. The frequentist counterpart, the normal-approximation (Wald)
+interval $0.3 \pm 1.96 \cdot 0.145 = [0.016, 0.584]$, is poor at $n = 10$
+(<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>).
+
+--
+
+## Keep the Peak: One Number Instead of a Curve
+
+
+<div class="c-definition">
+
+**Keep the peak**, the second shortcut: the posterior's mode, the most
+probable value, replaces the curve. For 3 of 10 it keeps 0.30 and drops the
+mean and the interval. Naive Bayes' shares were such peaks.
+
+</div>
+
+
+
+<div class="fragment">
+
+
+<div class="grid-2">
+
+
+<div class="card good">
+
+### Cheap
+A maximum needs no normaliser $p(D)$ and no integral — also for a million
+parameters.
+
+</div>
+
+
+<div class="card bad">
+
+### Blind to the spread
+3 of 10 and 300 of 1,000 share the peak 0.30; their intervals are
+$[0.11,\ 0.61]$ and $[0.27,\ 0.33]$.
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+Notes:
+The shortcut is defined on the posterior of "What the Posterior Gives You":
+of its readings it keeps the peak (navy in the figure) and drops what is amber;
+any probability statement about $θ$, such as $P(θ > 0.2 \mid D) = 0.84$,
+needs the whole curve. "Second shortcut" refers to the course
+arc of the first lecture (the first shortcut: assume it apart, naive Bayes).
+Naive Bayes' $P(\text{new device} \mid \text{fraud}) = 60/100$ and
+$P(\text{crypto} \mid \text{fraud}) = 0/100$ were peaks of such posteriors;
++1 smoothing took the mean instead.
+The posterior: 3 of 10 fraud rows with a foreign card, flat prior Beta(1, 1), so the posterior is Beta(1 + 3, 1 + 7) =
 Beta(4, 8). Its three summaries: the mode $(a-1)/(a+b-2) = 3/10 = 0.30$, which
 equals $h/n$ because the prior is flat; the mean $a/(a+b) = 4/12 = 0.33$, which
 is Laplace's $(h + 1)/(n + 2)$; the central 95% interval $[0.109, 0.610]$ from
 the Beta quantiles. The standard deviation is 0.13.
 
-The peak (navy in the plot) is the only one of the three that can be found
+The peak is the only one of the three that can be found
 without the normaliser, by maximising; mean and interval (amber) need the whole
 distribution. Fitting by least squares or by cross-entropy is exactly this kind
 of peak: least squares is the MLE under Gaussian noise, cross-entropy is the
 negative log-likelihood of a Bernoulli or categorical output, and adding weight
 decay turns either into a MAP estimate (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>).
 
+Why the shortcut is taken. The whole posterior needs the normaliser
+$p(D) = \int p(D \mid \theta) p(\theta)\\,d\theta$; with a conjugate prior in
+one dimension it is a Beta function, in general an integral over all
+parameters with no closed form, intractable as the dimension grows. The peak
+needs only the unnormalised log-posterior, maximised numerically. With enough
+data the posterior concentrates: $\mathrm{Beta}(301, 701)$ has standard
+deviation 0.0145 and 95% interval $[0.272, 0.329]$, and the spread shrinks
+roughly as $\sqrt{\theta(1-\theta)/n}$. It fails where the data say little:
+small samples, many parameters relative to the data, and predictions far from
+the observed inputs, which persists with large datasets
+(<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>). A peak without its
+counts also cannot be updated: Beta(4, 8) and Beta(301, 701) share the peak
+0.30, but one more foreign-card fraud moves their means to 0.38 and 0.301.
+
 --
 
-## The Likelihood, Read Along the Other Axis
+## Maximum Likelihood Estimation
 
 
 <div class="c-definition">
@@ -4866,7 +4571,7 @@ $\hat{\theta}\_{\mathrm{ML}} = \arg\max\_{\theta} p(D \mid \theta)$.
 
 <div class="card">
 
-### <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>, 3 of 10 users
+### 3 of 10 fraud rows, flat prior
 $$p(\theta \mid D) \propto \theta^{3}(1-\theta)^{7} \cdot 1$$
 With a **flat prior** the posterior *is* the normalised likelihood — so its peak
 $h/n = 0.3$ is the maximum likelihood estimate.
@@ -4876,10 +4581,12 @@ $h/n = 0.3$ is the maximum likelihood estimate.
 
 <div class="card">
 
-### Not a distribution over $\theta$
-$$\int\_0^1 \theta^{3}(1-\theta)^{7} \mathrm{d}\theta = \frac{1}{1320}$$
-The likelihood is a probability over **data**. Read along $\theta$ it need not
-integrate to 1 — only the posterior does.
+### $L(\theta) = \theta^{3}(1-\theta)^{7}$ at four values
+| $\theta$ | 0.1 | 0.3 | 0.5 | 0.7 |
+|---|---|---|---|---|
+| $L(\theta)$ | 0.00048 | **0.00222** | 0.00098 | 0.00008 |
+
+Compared across $\theta$, the largest value is at $\theta = 0.3 = 3/10$.
 
 </div>
 
@@ -4894,63 +4601,84 @@ divided by a constant, so both have the same shape and the same arg max. The MLE
 is therefore the MAP under a flat prior. With any other prior the two peaks
 differ.
 
-The normaliser here is $\int\_0^1 \theta^3 (1-\theta)^7 \\, d\theta = B(4, 8) =
-3!\\,7!/11! = 1/1320$, the Beta function that turns the likelihood into the
-Beta(4, 8) density. That the integral is not 1 shows that the likelihood is not
-a density over $\theta$: it is a probability of the data for each fixed
-$\theta$, and summed over all possible datasets it gives 1, not integrated over
-$\theta$. A common error is to read "the likelihood of $\theta = 0.3$" as "the
-probability that $\theta = 0.3$"; only the posterior supports the second
-statement, and only after a prior has been chosen. The likelihood is also
-defined only up to a constant factor in $\theta$ (for example the binomial
-coefficient $\binom{10}{3}$ when only the count is recorded), which changes
-neither its peak nor the posterior.
+The four values on the right are $0.1^3 0.9^7$, $0.3^3 0.7^7$, $0.5^{10}$ and
+$0.7^3 0.3^7$; the maximum of $\theta^3(1-\theta)^7$ over all of $[0, 1]$
+lies at $h/n = 0.3$, the mode of Beta(4, 8).
+
+The same reading applies to any model. For $n$ i.i.d. amounts
+$d\_i \sim \mathcal{N}(\mu, \sigma^2)$ the log-likelihood is
+$-\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum\_i (d\_i - \mu)^2$;
+it is largest where $\sum\_i (d\_i - \mu)^2$ is smallest, at the sample mean,
+and its peak in $\sigma^2$ is the variance with divisor $n$. The class means
+and spreads of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> are these
+peaks; with $\mu = \mathbf{w}^{\top}\mathbf{x}$ the same reading gives least
+squares (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>).
 
 --
 
-## Deriving $h/n$ Without a Posterior
+<!-- .slide: class="smaller" -->
 
-The i.i.d. assumption of <a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a> lets the likelihood factorise over rows; the
-logarithm turns the product into a sum without moving the peak:
+## The Likelihood Is Not a Distribution over θ
 
-$$
-\ell(\theta) = \log \prod\_{i=1}^{n} \theta^{y\_i}(1-\theta)^{1-y\_i}
-= h \log \theta + (n-h)\log(1-\theta)
-$$
+$p(D \mid \theta) = \theta^{h}(1-\theta)^{m}$ has two arguments, the data and
+the parameter. For two fraud rows ($1$ = foreign card) there are four datasets:
 
-$$
-\frac{d\ell}{d\theta} = \frac{h}{\theta} - \frac{n-h}{1-\theta} = 0
-\quad\Longrightarrow\quad
-\hat{\theta}\_{\mathrm{ML}} = \frac{h}{n}
-$$
+| | $D = (0,0)$ | $D = (1,0)$ | $D = (0,1)$ | $D = (1,1)$ | sum over $D$ |
+|---|---|---|---|---|---|
+| $\theta = 0.2$ | 0.64 | 0.16 | 0.16 | 0.04 | **1** |
+| $\theta = 0.5$ | 0.25 | 0.25 | 0.25 | 0.25 | **1** |
+| $\theta = 0.8$ | 0.04 | 0.16 | 0.16 | 0.64 | **1** |
+| $\int\_0^1 \cdots \\, d\theta$ | $\frac{1}{3}$ | $\frac{1}{6}$ | $\frac{1}{6}$ | $\frac{1}{3}$ | |
 
 
-<div class="c-insight">
+<div class="grid-2">
 
-Last week's peak, found by **setting a derivative to zero** — no prior, no
-normaliser, no integral. The recipe works unchanged for a million parameters,
-where nobody can draw the posterior.
+
+<div class="fragment c-definition">
+
+**Row** ($\theta$ fixed): a distribution over datasets.<br>
+**Column** ($D$ fixed): the likelihood $L(\theta)$; its integral over $\theta$
+is not&nbsp;1.
+
+</div>
+
+
+<div class="fragment c-warning">
+
+$L(0.3) \approx 0.002$ (3 of 10 rows) is the probability of **these rows**
+if $\theta = 0.3$, not $P(\theta = 0.3)$. That requires a prior:
+$p(\theta \mid D) \propto L(\theta)\\,p(\theta)$.
+
+</div>
+
 
 </div>
 
 
 Notes:
-Steps of the derivation. Under the i.i.d. assumption
-$p(D \mid \theta) = \prod\_i \theta^{y\_i}(1-\theta)^{1-y\_i} = \theta^h (1-\theta)^{n-h}$
-with $h = \sum\_i y\_i$, so the data enter only through the count $h$ (a
-sufficient statistic). Taking the logarithm is allowed because $\log$ is
-strictly increasing, so it does not move the arg max; it also avoids numerical
-underflow of a product of many small probabilities and makes the derivative a
-sum of per-row terms. Solving $h/\theta = (n-h)/(1-\theta)$ gives
-$h(1-\theta) = (n-h)\theta$, i.e. $\theta = h/n$. The second derivative
-$-h/\theta^2 - (n-h)/(1-\theta)^2$ is negative, so this is a maximum. For
-$h = 0$ or $h = n$ the maximum lies on the boundary ($\theta = 0$ or $1$), where
-the derivative is not zero; the formula $h/n$ still holds.
+A dataset here is the ordered sequence of rows, so there are $2^n$ of them;
+for $n = 2$ the four sequences $(0,0), (1,0), (0,1), (1,1)$ have
+probabilities $(1-\theta)^2$, $\theta(1-\theta)$, $\theta(1-\theta)$,
+$\theta^2$, which sum to $((1-\theta) + \theta)^2 = 1$ for every $\theta$.
+For the 10 fraud rows the same argument gives
+$\sum\_{D} p(D \mid \theta) = ((1-\theta)+\theta)^{10} = 1$ over the
+$2^{10}$ sequences.
 
-The reason the peak is used in practice: it replaces integration (the
-normaliser $p(D)$) by optimisation. For models with many parameters there is no
-closed form, and the maximum is found numerically, typically by gradient
-methods on the negative log-likelihood.
+The column integrals are Beta functions:
+$\int\_0^1 \theta^h (1-\theta)^m \\, d\theta = B(h+1, m+1) = h!\\,m!/(h+m+1)!$,
+which gives $1/3$ for $h = 2, m = 0$ and $1/6$ for $h = m = 1$. For 3 of 10
+the integral is $B(4, 8) = 3!\\,7!/11! = 1/1320$. Dividing the likelihood by
+this integral is exactly what Bayes' rule does under a flat prior, and turns
+$\theta^3(1-\theta)^7$ into the Beta(4, 8) density.
+
+The absolute size of a likelihood value carries no meaning on its own: the
+probability of any one particular sequence of 10 rows is small for every
+$\theta$, and it shrinks further as $n$ grows. Only ratios
+$L(\theta\_1) / L(\theta\_2)$ for the same data are interpretable; for 3 of 10,
+$L(0.3)/L(0.5) \approx 2.3$. The likelihood is also defined only up to a
+constant factor in $\theta$ (for example the binomial coefficient
+$\binom{10}{3}$ when only the count is recorded), which changes neither
+ratios, nor the peak, nor the posterior.
 
 --
 
@@ -4987,10 +4715,11 @@ Bayes on a coin: there a count of 0 gave an estimated probability of exactly 0.
 
 --
 
-## A Prior's Peak: MAP
+## With a Prior: The Posterior's Peak (MAP)
 
 Keep the prior, and still take only the peak — the **maximum a posteriori**
-estimate. With a $\mathrm{Beta}(a, b)$ prior, the same derivative gives
+estimate. With a $\mathrm{Beta}(a, b)$ prior it is the mode of
+$\mathrm{Beta}(a + h,\ b + m)$:
 
 $$
 \hat{\theta}\_{\mathrm{MAP}} = \arg\max\_{\theta} p(D \mid \theta) p(\theta)
@@ -5014,7 +4743,8 @@ reports one number.
 
 
 Notes:
-Derivation: the log-posterior is, up to a constant,
+Derivation: the mode of $\mathrm{Beta}(α, β)$ is $(α - 1)/(α + β - 2)$ for
+$α, β > 1$. Equivalently, the log-posterior is, up to a constant,
 $(h + a - 1)\log\theta + (n - h + b - 1)\log(1 - \theta)$, the log-likelihood of a
 dataset with $a - 1$ extra successes and $b - 1$ extra failures. Its maximum is
 therefore $(h + a - 1)/(n + a + b - 2)$, valid when both exponents
@@ -5024,8 +4754,8 @@ Beta(1, 1) adds nothing and MAP equals MLE.
 
 Rows of the table. Beta(2, 2) with 3 of 3 gives posterior Beta(5, 2): mode
 $4/5 = 0.80$, mean $5/7 = 0.71$. Beta(2, 2) with 8 of 10 gives Beta(10, 4):
-mode $9/12 = 0.75$, mean $10/14 = 0.71$; this is the mini-exercise of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>.
+mode $9/12 = 0.75$, mean $10/14 = 0.71$; the posterior of the mini-exercise
+of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>.
 
 The posterior mean $(a + h)/(a + b + n)$ is a different point from the MAP
 $(a + h - 1)/(a + b + n - 2)$; they coincide only for a symmetric posterior
@@ -5036,67 +4766,128 @@ prior (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-model
 
 --
 
-## Why Everyone Keeps the Peak
+## MLE and MAP: Two Questions
 
 
-<div class="grid-2-1">
+<div class="grid-2">
 
 
-<div class="column">
+<div class="card">
 
-| | the whole posterior | only the peak |
-|---|---|---|
-| **needs** | the normaliser $p(D)$ — an integral over $\theta$ | a derivative |
-| **in 1 dimension** | a Beta table | $h/n$ |
-| **in a million** | an integral nobody can compute exactly | gradient descent |
-| **costs** | computation | the **spread** |
+### Maximum likelihood (MLE)
+$$\hat{θ}\_{\mathrm{ML}} = \arg\max\_{θ}\\; p(D \mid θ)$$
+The $θ$ under which **the observed data are most probable**. Needs only the
+likelihood.
 
 </div>
 
 
-<div class="c-note">
+<div class="card">
 
-With **1,000 users** the posterior is $\mathrm{Beta}(301, 701)$: standard
-deviation $0.015$. The peak is nearly everything there is to know.
+### Maximum a posteriori (MAP)
+$$\hat{θ}\_{\mathrm{MAP}} = \arg\max\_{θ}\\; p(θ \mid D) = \arg\max\_{θ}\\; p(D \mid θ)\\, p(θ)$$
+The **most probable $θ$** given the data. Needs a prior; $p(D)$ does not
+depend on $θ$ and drops out.
 
 </div>
 
+
+</div>
+
+
+
+<div class="c-insight">
+
+In logs, MAP maximises $\log p(D \mid θ) + \log p(θ)$: the log-likelihood plus
+a **prior term**. A flat prior adds a constant — then MAP = MLE.
 
 </div>
 
 
 Notes:
-The full posterior needs $p(D) = \int p(D \mid \theta) p(\theta)\\,d\theta$. In
-one dimension with a conjugate prior this is a known Beta function; in general
-it is an integral over all parameters, which has no closed form for most models
-and grows intractable with dimension. The peak needs only the unnormalised
-log-posterior and its gradient.
+The two estimates answer different questions. The MLE asks which parameter
+value makes the data most probable; it is a statement about the data under
+each $θ$ and needs no belief about $θ$. MAP asks which parameter value is most
+probable after the data; it needs a prior, and it is the mode of the
+posterior. Because $p(θ \mid D) = p(D \mid θ)\\,p(θ)/p(D)$ and $p(D)$ is the
+same for every $θ$, the normaliser is not needed to find the mode — the reason
+MAP, like the MLE, is found by optimisation rather than integration.
 
-Numbers for the note: Beta(301, 701) has standard deviation
-$\sqrt{ab/((a+b)^2(a+b+1))} = 0.0145$ and central 95% interval
-$[0.272, 0.329]$ (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>). With $n$
-observations the posterior standard deviation shrinks roughly as
-$\sqrt{\theta(1-\theta)/n}$, so with enough data the posterior concentrates
-around the peak and the peak is an adequate summary.
+In logs, $\log p(θ \mid D) = \log p(D \mid θ) + \log p(θ) - \log p(D)$. The
+prior term $\log p(θ)$ acts as a penalty on implausible values; for the
+Beta$(a, b)$ prior it is $(a - 1)\log θ + (b - 1)\log(1 - θ)$, which equals
+the log-likelihood of $a - 1$ extra yeses and $b - 1$ extra noes. A flat prior
+makes $\log p(θ)$ constant, so it does not move the maximum. The same
+identity reads a penalised loss as a MAP estimate: minimising loss plus
+penalty is maximising log-likelihood plus log-prior.
 
-The approximation fails where the data say little: small samples, many
-parameters relative to data, and predictions far from the observed inputs. The
-last case persists even with large datasets; Bayesian linear regression
-(<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>) shows predictive
-uncertainty growing away from the data, which a point estimate of the weights
-cannot express.
+--
+
+## MLE and MAP as the Data Grow
+
+
+<div class="q">
+
+Prior $\mathrm{Beta}(10, 10)$, "near a half"; 30% of the fraud rows have a
+foreign card. Where does MAP go as rows come in?
+
+</div>
+
+
+<div class="viz viz-lg" data-viz="ml/mle-vs-map" data-steps="2"
+ data-params='{"prior": [10, 10], "datasets": [[3, 10], [30, 100], [300, 1000]], "xLabel": "θ = P(foreign card | fraud)", "noun": "fraud rows"}'></div>
+
+
+<div class="fragment c-note">
+
+MAP $0.43 \to 0.33 \to 0.30$, MLE $0.30$ throughout. Few data: MAP leans on
+the prior. Many data: the two agree.
+
+</div>
+
+
+Notes:
+The prior is an analyst convinced that $θ$ is near a half, $\mathrm{Beta}(10,
+10)$ (the example of "A Prior That Behaves Like Counts",
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>); the data are fraud rows
+with a foreign-card share of 0.3. Teal is the
+likelihood, normalised to a density (the posterior under a flat prior), with
+its peak $h/n$; navy is the posterior $\mathrm{Beta}(10 + h, 10 + n - h)$ with
+its peak $(h + 9)/(n + 18)$. Each step has its own height scale.
+
+| fraud rows | MLE | MAP | prior's weight |
+|---|---|---|---|
+| 10 | 0.30 | 0.43 | 64% |
+| 100 | 0.30 | 0.33 | 15% |
+| 1,000 | 0.30 | 0.30 | 2% |
+
+Numbers: 3 of 10 gives MAP $12/28 = 0.429$; 30 of 100 gives $39/118 = 0.331$;
+300 of 1,000 gives $309/1018 = 0.304$. The MAP estimate is a weighted average
+of the prior's mode $(a - 1)/(a + b - 2) = 0.5$ and the MLE $h/n$, with the
+prior's weight $(a + b - 2)/(n + a + b - 2)$: 64%, 15% and 2%. The prior acts
+like 18 fraud rows seen before the data, half of them with a foreign card. A prior is a
+stated assumption: it can be argued with, and it washes out.
+
+The two estimates differ where data are few, and there MAP is the safer one
+when the prior is reasonable: it never returns 0 or 1 for a prior with
+$a, b > 1$. With a wrong prior it is biased until the data outweigh it. Both
+are single points: neither says that 10 rows leave $θ$ anywhere between 0.11
+and 0.61. A further difference: the MLE is invariant under
+reparametrisation (the MLE of the log-odds is the log-odds of the MLE), the
+MAP estimate is not, because the mode of a density moves when the parameter
+is transformed.
 
 --
 
 ## Mini-Exercise
 
-Two analysts both report $\hat{\theta} = 0.3$. One saw **3 of 10** users return,
-the other **300 of 1,000**.
+Crypto exchange: **0 of 100** frauds.
 
 
 <div class="q">
 
-What does the reported number hide — and which estimate would you bet on?
+What do the MLE and the MAP estimate under a $\mathrm{Beta}(2, 2)$ prior give
+for $P(\text{crypto} \mid \text{fraud})$ — and which one vetoes?
 
 </div>
 
@@ -5104,24 +4895,26 @@ What does the reported number hide — and which estimate would you bet on?
 
 <div class="fragment">
 
-The **spread**. The posteriors of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>: $[0.11, 0.61]$ after 10 users,
-$[0.27, 0.33]$ after 1,000 — the same peak, an interval nine times wider. Bet
-on the second; a point estimate cannot tell you to.
+MLE $0/100 = 0$: it **vetoes** fraud for every crypto transaction. MAP
+$\frac{0 + 1}{100 + 2} \approx 0.01$ — the number +1 smoothing gave, now as
+the posterior's peak (MAP).
 
 </div>
 
 
 Notes:
-Answer: the point estimate hides the spread. 3 of 10 with a flat prior gives
-Beta(4, 8), 95% interval $[0.11, 0.61]$, standard deviation 0.13; 300 of 1,000
-gives Beta(301, 701), interval $[0.27, 0.33]$, standard deviation 0.015. The
-interval widths are 0.50 and 0.057, a ratio of about 9, close to the factor
-$\sqrt{1000/10} = 10$ expected from a spread shrinking as $1/\sqrt{n}$.
+With $h = 0$, $n = 100$, $a = b = 2$:
+$\hat{\theta}\_{\mathrm{MAP}} = (h + a - 1)/(n + a + b - 2) = 1/102 \approx 0.0098$.
+Laplace's $(h + 1)/(n + 2)$ arose earlier as the posterior mean under the flat
+prior $\mathrm{Beta}(1, 1)$; the same number is the mode under
+$\mathrm{Beta}(2, 2)$, because Beta(1 + 0, 1 + 100) has mean $1/102$ and
+Beta(2 + 0, 2 + 100) has mode $1/102$. Any prior with $a > 1$ removes the
+veto; how strongly it pulls is set by $a + b$, the number of pseudo-counts.
 
-The two estimates agree in value but not in reliability, so the 1,000-user
-estimate is the one to rely on. The number 0.3 alone cannot distinguish the two
-cases; reporting $n$ or an interval alongside the estimate restores the missing
-information.
+The MLE is the boundary value 0, the mode of $\mathrm{Beta}(1, 101)$; a single
+crypto transaction then sets the fraud score to 0 whatever
+the other attributes say (One Zero Vetoes Everything,
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>).
 
 --
 
@@ -5132,17 +4925,6 @@ information.
 | **what to model** | generative: $p(y)$, $p(x \mid y)$ · discriminative: $p(y \mid x)$ | which distribution is learned |
 | **how to fit $\theta$** | MLE · MAP · keep the whole posterior | which parameters we keep |
 | **how to decide** | most probable class · a threshold from the costs | what we do with $P(y \mid x)$ |
-
-
-<div class="c-warning">
-
-**Two different "MAP"s.** MAP *estimation* picks the most probable
-**parameter** given the training data. The MAP *decision*
-(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>) picks the most probable
-**class** for one input, $\arg\max\_y P(y \mid x)$.
-
-</div>
-
 
 Notes:
 The three choices can be combined freely. Naive Bayes is generative; fitted by
@@ -5172,7 +4954,7 @@ posterior, but over different unknowns.
 
 **Shortcut 2 — keep the peak.** Maximum likelihood (flat prior) and MAP (with a
 prior) keep the posterior's most probable point; naive Bayes' counting was the
-first. It is cheap — a derivative instead of an integral — and harmless with
+first. It is cheap — a maximum instead of an integral — and harmless with
 plenty of data. It drops the **spread**, and it is a choice of its own:
 generative or discriminative, every model is fitted this way.
 
