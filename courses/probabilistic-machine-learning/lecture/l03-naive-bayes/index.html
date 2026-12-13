@@ -123,6 +123,16 @@ likelihood slide's card now tabulates L(θ) = θ³(1−θ)⁷ at four values; ne
 The Likelihood Is Not a Distribution over θ: p(D | θ) for two rows as a
 θ × D table, rows sum to 1, columns integrate to 1/6 or 1/3; L(0.3) ≈ 0.002 is
 not P(θ = 0.3).
+2026-11-30 (lecturer): Three Choices, Made Separately corrected. The decision row
+no longer offers "a threshold from the costs" (costs are Lecture 06), only the
+most probable class or another threshold on the odds. The fit row is now "use of
+the posterior over θ" (MLE, MAP, posterior mean, whole posterior), since the
+whole posterior keeps no single parameter. The model row includes the rule. A
+naive Bayes example was added; the notes drop the forward references to logistic
+regression and the Bayes decision rule.
+2026-11-30 (lecturer): the Beta distribution is defined in Lecture 02
+(beta-distribution.md); A Prior That Keeps Its Form: Beta recalls it, and
+bayes-for-a-parameter lists it under uses instead of provides.
 -->
 
 Notes:
@@ -3921,10 +3931,10 @@ Unknown: $y$. Evidence: one transaction $x$.
 <span class="eyebrow">Learn: parameter unknown</span>
 
 $$
-p(θ \mid D) \propto p(D \mid θ)\\; p(θ)
+p(θ \mid d) \propto p(d \mid θ)\\; p(θ)
 $$
 
-Unknown: $θ$. Evidence: the training data $D$.
+Unknown: $θ$. Evidence: the training data $d\_{1:n}= \\{(x\_1,y\_1),(x\_2,y\_2),\ldots,(x\_n,y\_n)\\}$.
 
 </div>
 
@@ -4040,7 +4050,7 @@ without keeping the training table: per binary attribute and class it stores two
 
 <!-- .slide: class="smaller" -->
 
-## Prior, Likelihood and Posterior, Row by Row
+## Learning: From Prior-belief to Posterior-evidence
 
 <div class="viz eq-explain" data-viz="core/equation-explain" data-steps="4"
  data-params='{"labels": ["posterior — belief about θ after d₁:ᵢ = d₁, …, dᵢ", "likelihood of dᵢ — θ if dᵢ = 1, 1 − θ if dᵢ = 0", "prior for dᵢ — the posterior after dᵢ₋₁", "evidence — normalises, does not depend on θ"]}'>
@@ -4136,7 +4146,7 @@ requires $θ$ to stay fixed: if the share drifts, old rows outvote new ones.
 
 ### Sequential updating
 From the **general** column: for any model, the posterior after row $i$ is
-the prior for row $i + 1$.
+the prior for row $i + 1$ if considering i.i.d.
 
 </div>
 
@@ -4258,12 +4268,12 @@ separate choice, the next slide.
 
 --
 
-## A Prior That Keeps Its Form: Beta
+## Conjugate Priors: Family for Prior and Posterior 
 
 
 <div class="c-definition">
 
-The **Beta distribution** on $[0, 1]$, with parameters $a, b > 0$:
+The **Beta distribution** of Lecture 02, written for $θ$ with parameters $a, b > 0$:
 
 $\mathrm{Beta}(θ \mid a, b) = θ^{a-1}(1 - θ)^{b-1} / B(a, b)$, $\ B(a, b)$ the normalising constant, mean $\frac{a}{a + b}$.
 
@@ -4285,21 +4295,17 @@ $\mathrm{Beta}(θ \mid a, b) = θ^{a-1}(1 - θ)^{b-1} / B(a, b)$, $\ B(a, b)$ th
 
 <div class="fragment c-definition">
 
-**Conjugate** prior: the posterior stays in the prior's family (Beta for
-Bernoulli). $a, b$ come from the prior, $h, m$ from the likelihood: $a$ and $b$
+**Conjugate prior**: the posterior stays in the prior's family. Beta is conjugate prior for Bernoulli distributions, where~  $a, b$ come from the prior, $h, m$ from the likelihood: $a$ and $b$
 act like ones and zeros seen **before** the data.
 
 </div>
 
 
 Notes:
-The Beta distribution is the standard distribution for a probability: its
-support is $[0, 1]$, and $a$, $b$ set its shape. $\mathrm{Beta}(1, 1)$ is
-uniform; $a = b > 1$ is symmetric around 0.5 and narrower the larger $a + b$
-($\mathrm{Beta}(10, 10)$ has standard deviation 0.11); $a < b$ shifts the mass
-towards 0. The variance is $ab / \big((a + b)^2 (a + b + 1)\big)$ and the mode
-$(a - 1)/(a + b - 2)$ for $a, b > 1$. $B(a, b) = \int\_0^1 θ^{a-1}(1 - θ)^{b-1}\\, dθ
-= \Gamma(a)\Gamma(b)/\Gamma(a + b)$.
+The Beta distribution, its moments, shapes and the mean–concentration form
+are in <a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a> (Lecture 02); here the
+parameters are written $a, b$ instead of $\alpha, \beta$. $\mathrm{Beta}(10, 10)$ has mean 0.5 and standard deviation
+0.11.
 
 In every row the posterior is the prior times $θ^{h}(1 - θ)^{m}$, so two counts
 suffice in all three (previous slide). The difference is what the product is.
@@ -4385,9 +4391,9 @@ corresponds to a penalty on large weights, which is how
 An unknown parameter is just another unknown: give it a **prior** and condition
 on the data. By the chain rule, and if the rows are independent given $θ$, the
 update goes **one row at a time**. The data enter only through a **sufficient
-statistic** — for yes/no rows, two counts — and a **conjugate** (Beta) prior
-keeps the posterior a Beta: a step is **adding a count**, which is why naive
-Bayes fits by counting.
+statistic** — for yes/no rows, two counts — and a **conjugate** prior
+keeps the posterior in the same familiy. With Beta/Bernoulli a step is **adding a count**, which is why naive
+Bayes fits by counting on discrete attributes.
 
 </div>
 
@@ -4920,30 +4926,43 @@ the other attributes say (One Zero Vetoes Everything,
 
 ## Three Choices, Made Separately
 
-| choice | options | decides |
+| choice | options in this lecture | fixes |
 |---|---|---|
-| **what to model** | generative: $p(y)$, $p(x \mid y)$ · discriminative: $p(y \mid x)$ | which distribution is learned |
-| **how to fit $\theta$** | MLE · MAP · keep the whole posterior | which parameters we keep |
-| **how to decide** | most probable class · a threshold from the costs | what we do with $P(y \mid x)$ |
+| **model** | rule $x \mapsto$ class · discriminative $P(y \mid x; \theta)$ · generative $p(x \mid y; \theta)\\,P(y; \theta)$ | what is learned |
+| **use of the posterior over $\theta$** | peak with a flat prior (MLE) · peak (MAP) · mean (Laplace) · the whole posterior | which value of $\theta$, or which distribution over $\theta$, enters $P(y \mid x)$ |
+| **decision** | most probable class: posterior odds above 1 · another threshold on the odds | which class is predicted from $P(y \mid x)$ |
+
+
+<div class="c-example">
+
+Naive Bayes for fraud: generative · counting (MLE) or Laplace smoothing (posterior
+mean) · most probable class. Each choice can be changed without changing the
+other two.
+
+</div>
+
 
 Notes:
-The three choices can be combined freely. Naive Bayes is generative; fitted by
-counting it is the MLE, with Laplace smoothing the posterior mean under a flat
-prior, and with a Beta$(a, b)$ prior and the mode it is MAP. Logistic regression
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>) is discriminative;
-fitted by minimising cross-entropy it is the MLE, with an L2 penalty the MAP
-estimate under a Gaussian prior. Either model can keep its whole posterior over
-parameters instead (Bayesian logistic regression, Bayesian naive Bayes), at the
-cost of an integral.
+The second row applies to the probabilistic models; a rule's thresholds are
+chosen by counting training errors and carry no posterior. For naive Bayes,
+counting gives the MLE $h/n$; Laplace smoothing $(h + 1)/(n + 2)$ is the
+posterior mean under the flat prior; with a Beta$(a, b)$ prior and the mode it
+is MAP, $(h + a - 1)/(n + a + b - 2)$. Keeping the whole posterior means averaging
+the joint over $\theta$, $p(x, y \mid D) = \int p(x, y \mid \theta)\\, p(\theta  \mid D)\\, d\theta$,
+and then applying Bayes' rule for $P(y \mid x, D)$. With independent Beta
+posteriors per class and attribute, the average of the product is the product
+of the posterior means: under flat priors, full Bayesian naive Bayes is naive
+Bayes with Laplace-smoothed shares. The discriminative model has the
+same choice for its weights.
 
-The decision is a third, separate step. The MAP decision rule
-$\arg\max\_y P(y \mid x)$ minimises the error rate; with unequal costs of errors
-the threshold moves (<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>). The
-"maximum likelihood decision" $\arg\max\_y p(x \mid y)$ ignores the class prior;
-for rare classes it is the base-rate error of
-<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>. The name clash between
-MAP estimation and the MAP decision is common in textbooks; both maximise a
-posterior, but over different unknowns.
+The decision acts on $P(y \mid x)$ only, whichever model and fit produced it.
+The most probable class is the threshold 1 on the posterior odds, 0 on the
+log-odds (Why Work in Log-Odds,
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>); another threshold moves the
+boundary without changing the model or its parameters. The most probable class
+is also called the MAP decision. It maximises a posterior over the class $y$,
+MAP estimation one over the parameter $\theta$: the same word for different
+unknowns.
 
 --
 

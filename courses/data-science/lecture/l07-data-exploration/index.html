@@ -177,7 +177,7 @@ best. Temperature in kelvin, unlike °C, is a ratio scale.
 A statement is **meaningful** on a scale if no permissible transformation can
 change its truth. "A is twice as long as B" holds in metres and in feet.
 "20 °C is twice 10 °C" holds for the numbers in °C and fails in °F (68 vs 50):
-it says nothing about the temperatures.
+it says nothing about the temperatures, which would require Kelvin as unit
 
 </div>
 
@@ -292,52 +292,6 @@ sensible model for the column, taken up in "The Scale Suggests the Model".
 
 --
 
-## Categorical, Poisson, Log-Normal, Beta
-
-
-<div class="q">
-
-Bernoulli, binomial, normal: does any of them fit these four columns?
-
-</div>
-
-
-<div class="viz viz-xl" data-viz="math/distribution-families" data-steps="4"></div>
-
-Notes:
-The histograms are 200 simulated customers; the curves and dots are the
-families that generated them. None of the known families fits: the binomial
-needs a fixed number of trials, the normal is symmetric and puts probability
-on negative values.
-
-Categorical: $P(X = j) = p\_j$ for $k$ unordered values with
-$\sum\_j p\_j = 1$, so $k - 1$ free parameters; the Bernoulli is the case
-$k = 2$. It is a table, the shortest formula there is for a nominal attribute,
-and naive Bayes uses one per attribute and class. A loaded die is the same
-family with six values.
-
-Poisson: $P(X = k) = e^{-\lambda} \lambda^k / k!$ for $k = 0, 1, 2, \ldots$,
-the number of events in a fixed period at a constant rate $\lambda$, which is
-both its mean and its variance. It arises as the limit of a binomial with many
-trials and a small success probability ($n \to \infty$, $n\theta = \lambda$).
-Real counts often vary more than $\lambda$ (overdispersion); a negative
-binomial adds a second parameter for it.
-
-Log-normal: $X$ is log-normal if $\log X$ is normal$(\mu, \sigma^2)$. It is
-positive and right-skewed, with median $e^{\mu}$ and mean
-$e^{\mu + \sigma^2/2}$; here $\mu = \log 40$ and $\sigma = 0.5$, a median
-income of 40 k€ and a mean of 45 k€. Products of many positive factors are
-log-normal by the central limit theorem applied to the logarithm, which is why
-incomes, prices and amounts often are.
-
-Beta: a density on $[0, 1]$ proportional to
-$x^{\alpha - 1} (1 - x)^{\beta - 1}$, with mean $\alpha / (\alpha + \beta)$;
-$\mathrm{Beta}(1, 1)$ is the uniform distribution. It models a share or an
-unknown probability, and returns as the standard prior for an unknown
-probability: a Beta prior and Bernoulli data give a Beta posterior.
-
---
-
 <!-- .slide: class="smaller" -->
 
 ## The Scale Suggests the Model
@@ -401,7 +355,55 @@ events a Poisson counts.
 
 --
 
-## What "i.i.d." Claims
+## Categorical, Poisson, Log-Normal, Beta
+
+
+<div class="q">
+
+Bernoulli, binomial, normal: does any of them fit these four columns?
+
+</div>
+
+
+<div class="viz viz-xl" data-viz="math/distribution-families" data-steps="4"></div>
+
+Notes:
+The histograms are 200 simulated customers; the curves and dots are the
+families that generated them. None of the known families fits: the binomial
+needs a fixed number of trials, the normal is symmetric and puts probability
+on negative values.
+
+Categorical: $P(X = j) = p\_j$ for $k$ unordered values with
+$\sum\_j p\_j = 1$, so $k - 1$ free parameters; the Bernoulli is the case
+$k = 2$. It is a table, the shortest formula there is for a nominal attribute,
+and naive Bayes uses one per attribute and class. A loaded die is the same
+family with six values.
+
+Poisson: $P(X = k) = e^{-\lambda} \lambda^k / k!$ for $k = 0, 1, 2, \ldots$,
+the number of events in a fixed period at a constant rate $\lambda$, which is
+both its mean and its variance. It arises as the limit of a binomial with many
+trials and a small success probability ($n \to \infty$, $n\theta = \lambda$).
+Real counts often vary more than $\lambda$ (overdispersion); a negative
+binomial adds a second parameter for it.
+
+Log-normal: $X$ is log-normal if $\log X$ is normal$(\mu, \sigma^2)$. It is
+positive and right-skewed, with median $e^{\mu}$ and mean
+$e^{\mu + \sigma^2/2}$; here $\mu = \log 40$ and $\sigma = 0.5$, a median
+income of 40 k€ and a mean of 45 k€. Products of many positive factors are
+log-normal by the central limit theorem applied to the logarithm, which is why
+incomes, prices and amounts often are.
+
+Beta: a density on $[0, 1]$ proportional to
+$x^{\alpha - 1} (1 - x)^{\beta - 1}$, with mean $\alpha / (\alpha + \beta)$;
+$\mathrm{Beta}(1, 1)$ is the uniform distribution. It models a share or an
+unknown probability, and returns as the standard prior for an unknown
+probability: a Beta prior and Bernoulli data give a Beta posterior.
+
+
+
+--
+
+## Independent and identically distributed data
 
 
 <div class="c-definition">
@@ -416,6 +418,8 @@ distributed** (i.i.d.) if
 
 </div>
 
+
+"i.i.d." is an essential property in machine learning, to keep problems tractable.
 
 
 <div class="q">
@@ -608,6 +612,17 @@ mean from about 20 to about 21.3, while the median stays near 20.
 --
 
 ## Each Problem Is a Model Statement
+
+
+<div class="center">
+
+$$
+x = \eqa{s} + \eqb{b} + \eqc{\varepsilon}
+$$
+
+</div>
+
+
 
 | problem | in the model | more data | what helps |
 |---|---|---|---|

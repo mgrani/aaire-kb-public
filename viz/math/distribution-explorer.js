@@ -3,10 +3,14 @@
 // visible (docs/PEDAGOGIC_CONCEPT.md, Principle 6 tier 2).
 //
 // params:
-//   kind:   "dice-sum" | "bernoulli" | "binomial" | "geometric" | "uniform" | "normal"
+//   kind:   "dice-sum" | "bernoulli" | "binomial" | "geometric" | "uniform" | "normal" | "beta"
 //   n, p:   parameters for binomial/bernoulli/geometric
 //   mu, sigma, a, b: parameters for normal/uniform
-//   sweep:  optional {param: "n"|"p"|"sigma", values: [...]} — one step per value
+//   alpha, beta: parameters for beta (density capped at ymax, default 4.5,
+//           because it is unbounded at 0 or 1 when alpha or beta < 1)
+//   sweep:  optional {param: "n"|"p"|"sigma"|…, values: [...]} — one step per
+//           value; with param "shape" each value is an object of parameters,
+//           e.g. {"alpha": 2, "beta": 8}
 //   shade:  optional [lo, hi] interval to shade under a continuous density
 //   moments: optional true — mark E[X] (the balance point) and the band E[X] ± σ
 //           on a discrete PMF
@@ -17,6 +21,19 @@ const RED = '#dc2626'
 
 const fact = (k) => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r }
 const choose = (n, k) => fact(n) / (fact(k) * fact(n - k))
+
+// log Γ by the Lanczos approximation (g = 7), enough for Beta normalisers
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+  -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7]
+function logGamma(z) {
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z)
+  z -= 1
+  let x = LANCZOS[0]
+  for (let i = 1; i < 9; i++) x += LANCZOS[i] / (z + i)
+  const t = z + 7.5
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x)
+}
+const logBeta = (a, b) => logGamma(a) + logGamma(b) - logGamma(a + b)
 
 function pmf(kind, prm) {
   const { n = 10, p = 0.5 } = prm
@@ -33,11 +50,18 @@ function pmf(kind, prm) {
 function density(kind, prm) {
   const { mu = 0, sigma = 1, a = 0, b = 1 } = prm
   if (kind === 'uniform') return (x) => (x >= a && x <= b ? 1 / (b - a) : 0)
+  if (kind === 'beta') {
+    const { alpha = 2, beta = 2, ymax = 4.5 } = prm
+    const lb = logBeta(alpha, beta)
+    return (x) => (x <= 0 || x >= 1 ? 0
+      : Math.min(ymax, Math.exp((alpha - 1) * Math.log(x) + (beta - 1) * Math.log(1 - x) - lb)))
+  }
   return (x) => Math.exp(-((x - mu) ** 2) / (2 * sigma * sigma)) / (sigma * Math.sqrt(2 * Math.PI))
 }
 
 function pdfRange(kind, prm) {
   const { mu = 0, sigma = 1, a = 0, b = 1 } = prm
+  if (kind === 'beta') return [0, 1]
   return kind === 'uniform' ? [a - (b - a) * 0.4, b + (b - a) * 0.4] : [mu - 4 * sigma, mu + 4 * sigma]
 }
 
@@ -45,7 +69,13 @@ function sample(f, lo, hi, n = 240) {
   return Array.from({ length: n + 1 }, (_, i) => { const x = lo + ((hi - lo) * i) / n; return [x, f(x)] })
 }
 
+// the beta density is evaluated just inside (0, 1), where it may be unbounded
+function sampleBeta(f, n = 400) {
+  return Array.from({ length: n + 1 }, (_, i) => { const x = 0.001 + (0.998 * i) / n; return [x, f(x)] })
+}
+
 function pdf(kind, prm, range = pdfRange(kind, prm)) {
+  if (kind === 'beta') return sampleBeta(density(kind, prm))
   return sample(density(kind, prm), range[0], range[1])
 }
 
@@ -68,7 +98,8 @@ export async function mount(el, { d3, params, steps }) {
     const prm = { ...params }
     if (sweep && sweep.values?.length) {
       const i = Math.max(0, Math.min(step, sweep.values.length - 1))
-      prm[sweep.param] = sweep.values[i]
+      if (sweep.param === 'shape') Object.assign(prm, sweep.values[i])
+      else prm[sweep.param] = sweep.values[i]
     }
     return prm
   }
@@ -162,6 +193,7 @@ export async function mount(el, { d3, params, steps }) {
       yAxis.call(d3.axisLeft(y).ticks(4))
       caption.text(
         kind === 'normal' ? `Normal N(μ = ${prm.mu ?? 0}, σ = ${prm.sigma ?? 1}) — density`
+        : kind === 'beta' ? `Beta(α = ${prm.alpha ?? 2}, β = ${prm.beta ?? 2}) — density`
         : `Uniform on [${prm.a ?? 0}, ${prm.b ?? 1}] — density`,
       )
     }

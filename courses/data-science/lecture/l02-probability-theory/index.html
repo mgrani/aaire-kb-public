@@ -605,14 +605,15 @@ variation.
 <div class="c-definition">
 
 **Definition (Sample space, event space).**
-A set $\Omega = \lbrace \omega\_1, \ldots, \omega\_n\rbrace$ is the **sample
+- A set $\Omega = \lbrace \omega\_1, \ldots, \omega\_n\rbrace$ is the **sample
 space** of a random experiment if every outcome is associated with exactly one
 element $\omega \in \Omega$, an **outcome**.
 
-
-For finite $\Omega$, every subset $A \subseteq \Omega$ is an **event**; $A$
+- For finite $\Omega$, every subset $A \subseteq \Omega$ is an **event**; $A$
 **occurs** iff the observed $\omega \in A$. All events together,
 $\mathcal{P}(\Omega)$, form the **event space**.
+
+- $\mathcal{P}$ is the power-set, i.e. all possible combinations of $\omega$
 
 </div>
 
@@ -4029,7 +4030,7 @@ point mass at 0 and a density above it.
 <div class="column">
 
 
-<div class="c-warning">
+<div class="c-warning small">
 
 **One value: probability 0.** $P(X = a) = \int\_a^a f = 0$ for every real
 $a$ — a line has no area. The curve's height $f(a)$ is not a probability.
@@ -4451,7 +4452,7 @@ $$
 
 
 
-<div class="grid-3">
+<div class="grid-3 fade-in">
 
 
 <div class="column">
@@ -4503,7 +4504,7 @@ variance is self-covariance
 </div>
 
 
-<div class="c-warning">
+<div class="c-warning fade-in">
 
 Independence implies zero covariance. **The converse is false** — covariance
 only detects *linear* association.
@@ -4825,7 +4826,7 @@ data is. $s$ brings it back to the unit of the data.
 <div class="c-tip">
 
 Computable in **one pass**, $O(n)$, from the running totals $n$, $\sum x\_i$
-and $\sum x\_i^2$ — which matters when the data does not fit in memory.
+and $\sum x\_i^2$ — which matters when the data does not fit in memory - but beware of numerical instability for $\sum x\_i^2$ for very small $x\_i$.
 
 </div>
 
@@ -5336,8 +5337,25 @@ how one estimator is judged better than another.
 </div>
 
 
+
+<div class="small">
+
 **Predict first:** after a thousand samples, what shape will the lower picture
 have — and how wide?
+
+
+<div class="marks-step fade-in">
+
+- The sample means **centre on $\mu$** — the estimator is not systematically off
+- They **scatter less than single draws**: standard deviation 0.76 instead of
+  1.71 — averaging cancels noise
+- Their histogram is **bell-shaped**, even though the population was not
+
+</div>
+
+
+</div>
+
 
 Notes:
 The steps show (1) one sample of $n = 5$ draws from the population in the
@@ -5355,17 +5373,8 @@ widely as the observations.
 
 --
 
-## Three Things the Picture Shows
+## Sampling Distribution
 
-
-<div class="marks-step">
-
-- The sample means **centre on $\mu$** — the estimator is not systematically off
-- They **scatter less than single draws**: standard deviation 0.76 instead of
-  1.71 — averaging cancels noise
-- Their histogram is **bell-shaped**, even though the population was not
-
-</div>
 
 
 
@@ -5378,15 +5387,12 @@ $\hat{\theta}$ is **unbiased** if $E[\hat{\theta}] = \theta$.
 </div>
 
 
-
-<div class="c-note small">
-
-**Why repeat the sample?** In practice there is **one** sample of size $n$ and
+- **Uncertainty of an Estimator:** We can see an estimator as a random variable which has a distribution to model its uncertainty. 
+- **Biased vs. Unbiased:** Again, we can apply principals on the measurement scales from before to understand systematic and random variations of an estimator.
+- **Why repeat the sample?** In practice there is **one** sample of size $n$ and
 one $\overline{x}$. The $k$ repetitions are a thought experiment: they show
 where that one $\overline{x}$ could have landed, and so how far from $\mu$ it
 may be.
-
-</div>
 
 
 Notes:
@@ -5460,65 +5466,6 @@ $\theta$ to what is computed. Under a normal model the median equals the mean,
 so $\overline{x}$ "estimates the median"; for right-skewed data it
 overestimates the true median however large $n$ is (bias from
 misspecification).
-
---
-
-## Use the Widget: Change the Population
-
-
-<div class="grid-figure">
-
-
-<div class="column">
-
-<div class="viz viz-lg" data-viz="math/sampling-distribution"
- data-params='{"shape": "skewed", "n": 5}'></div>
-
-</div>
-
-
-<div class="column">
-
-Set the population to **skewed** and then to **bimodal**, keeping $n = 5$.
-Then try $n = 1$ and $n = 30$.
-
-
-<div class="q">
-
-Which of the three observations survive a population that is not symmetric?
-
-</div>
-
-
-
-<div class="fragment">
-
-All three, once $n$ is more than a handful: centre $\mu$, spread
-$\sigma/\sqrt{n}$, bell shape.
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-Notes:
-Unbiasedness and the standard error $\sigma/\sqrt{n}$ do not depend on the
-population's shape at all; they need only independence and a finite variance.
-The bell shape is the approximate part. The bimodal population is the clearest
-case: two separate humps, yet the means of five draws already form a single
-hump. The figure opens on the skewed population after a thousand samples.
-
-How fast the bell shape appears depends on the population. For a symmetric
-population, a handful of draws suffices; for a strongly skewed one, the
-sampling distribution of the mean stays visibly skewed at small $n$, its
-skewness falling like $1/\sqrt{n}$. At $n = 1$ the sampling distribution is the
-population itself, and at $n = 2$ the population shape is still clearly
-visible. The CLT is a limit statement; "large enough $n$" depends on the
-population.
 
 --
 
@@ -5672,7 +5619,7 @@ For i.i.d. observations with mean $\mu$ and finite variance $\sigma^2$:
 
 <div class="c-insight">
 
-The first says the error goes away; the second says how much of it is left after
+The first says the error goes away [for unbiased estimators]; the second says how much of it is left after
 $n$ observations. Only the second lets us put a number on our ignorance.
 
 </div>
@@ -5855,7 +5802,7 @@ samples (2.262 instead of 1.96 for $n = 10$) and approaches $z$ as $n$ grows.
 <div class="column">
 
 
-<div class="c-note small">
+<div class="c-note tiny">
 
 **How to read it**
 

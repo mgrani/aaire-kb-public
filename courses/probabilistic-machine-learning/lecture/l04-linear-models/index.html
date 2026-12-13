@@ -110,7 +110,64 @@ variance.
 the σ² estimate (residuals (I − H)ε, E[RSS] = σ² tr(I − H) = (n − p − 1)σ²,
 five flats: 2 constraints, σ̂ = 14.1). The Estimate Is a Random Variable: the
 example removed, the table states each property with what it needs and why
-(including the standard error). -->
+(including the standard error).
+2026-11-30 (lecturer): Minimising RSS: Derivatives Set to Zero is general
+only and ends with the solution ŵ1, ŵ0 (substitution of (1) into (2)); the five
+flats move to their own slide, Intercept and Slope for the Five Flats
+(replaces Solving for Intercept and Slope), with the data table extended by
+x², xy and the sums. New slide Orthogonal Residuals, Geometrically after The
+Normal Equations (viz ml/residual-projection: centred vectors in the plane they
+span, residual perpendicular at b = 3, Pythagoras 36,600 = 36,000 + 600).
+2026-11-30 (lecturer): The Derivation renamed Maximum Likelihood for the
+Weights: defines ℓ(w) as the log-density of the observed prices, states
+ŵ_ML = arg max ℓ, and shows why the arg max is the arg min of RSS. New slide The
+Noise Term: Aleatoric Uncertainty after the noise-model table (ε aleatoric
+relative to the attributes; w, σ² epistemic; wrong shape counted as noise).
+The bias of σ̂²_ML is argued by RSS(ŵ) ≤ RSS(w) = Σε²; the degrees-of-freedom
+slide counts constraints instead of the hat-matrix derivation (now in its notes).
+2026-12-06 (lecturer): The Bias of σ̂²_ML: Degrees of Freedom moved to the
+appendix (parts/appendix-noise-variance.md); Estimating the Noise Variance
+explains the bias in words and states the unbiased σ̂ = 14.1 k€. From the
+Model to p(y | x) marks assumed, given and computed values; Maximum Likelihood
+for the Weights names independence and identical form in ℓ(w) and marks the
+RSS in green; The Noise Model states the i.i.d. assumption. Linear regression
+module: Price Given Floor Area table transposed beside a larger figure, R²
+split into definition and the five-flats example with viz ml/r-squared, Orthogonal Residuals says why the vectors are centred (full-width figure, smaller text), Linear in the Parameters gives x ∈ ℝ^p, φ: ℝ^p → ℝ^m,
+w ∈ ℝ^m. Where We Left Off lists the parametric family.
+The Estimate Is a Random Variable ties σ²I to i.i.d. errors and explains the
+standard error (notes: why it is not σ̂) and derives ŵ = w + Aε step by step
+(w true, ŵ estimate, AX = I) as aligned steps. The Villa Again: new viz
+ml/extrapolation-band (distance from the fitted line, so ±21 and ±178 k€ are
+visible on one axis; refits to 20 simulated samples show why the slopes
+differ), figure beside the text, the plug-in band defined, a final
+"Extrapolation is risky" box under the figure; the villa view of
+ml/conditional-gaussian removed. Estimating the Noise Variance: "biased low"
+moved to a new appendix slide, Why σ̂²_ML Is Biased Low (linked both ways via
+slide ids noise-variance / sigma-biased-low); appendix part renamed
+appendix-noise-variance.md. Gauss–Markov defines ŵ, states the result as
+Var(aᵀw̃) ≥ Var(aᵀŵ) instead of "positive semi-definite", and notes that no
+Gaussian noise is needed (with it: best among all unbiased estimators).
+Noise module opens with a recap, Gaussian Noise Gives the Loss (noise model →
+−log-likelihood → normal equations or gradient descent, each row pulls with
+its error e_i), ending in the two questions: one error pulling too much, and
+what another noise model changes. A Prior on the Weights: the RSS written out
+as Σ(yᵢ − wᵀxᵢ)², data in colour slot 2 and the prior term in slot 3, braces
+"data (xᵢ, yᵢ) and w" vs "w only, no data". Logistic module: Why Not
+Regress on 0/1? gets a worked example, new viz ml/linear-probability (eight
+transactions, least squares on 0/1 with boundary 5 k€, ŷ outside [0, 1]; a
+correct fraud at 30 k€ moves the boundary to 6.2 k€ and the 6 k€ fraud is
+missed). Where Does Cross-Entropy Come From? becomes Bernoulli Noise Gives
+Cross-Entropy: derived from the noise model (no longer assumed known), with
+per-row costs −ln 0.99/0.5/0.01; The Same Update Again uses the 30 k€ fraud
+as its example.
+Gauss–Markov opens with a question (could another unbiased estimator scatter
+less?). Takeaway: "keeps only the peak" spelled out. Noise module: One Typo
+asks whether the absolute error pulls less (notes corrected: the five rows'
+RSS rises to 23,800); A Prior on the Weights Gives a Penalty split into A Prior
+on the Weights: the MAP Estimate (question, MAP and prior on the slide, ridge
+slope 2.91 for the flats) and Penalties Are Priors: Regularisation; What Each
+Penalty Does states the axes of the figure in its question.
+-->
 
 <!-- ASTRA recommendation — overall fit after L03:
 Keep the main progression: familiar least squares -> Gaussian conditional
@@ -202,6 +259,7 @@ fraud with L03's sigmoid, now fitted directly. In the shortcut table specify
 | shortcut | instead of the ideal | what is dropped | |
 |---|---|---|---|
 | **Assume it apart** | factorise the joint (naive Bayes) | the dependences between attributes | <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">L03</a> |
+| **Use a parametric family** | a formula with few parameters (Bernoulli, normal), not a table of counts | every shape outside the family | <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">L03</a>, today |
 | **Keep the peak** | the most probable parameter (MLE, MAP) | how sure we are about it | <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">L03</a> |
 | **Only what you need** | model $p(y \mid x)$, never $x$ (discriminative) | every question about $x$ | today |
 
@@ -220,6 +278,15 @@ to generate an example. Both routes target the same quantity,
 $p(y \mid x) = p(y)\\,p(x \mid y)/p(x)$; linear regression is discriminative in
 the same sense, a model of the price given the floor area that never models
 the floor areas.
+
+The parametric family carries over unchanged, now for $p(y \mid x)$ instead
+of $p(x \mid y)$: linear regression takes a normal with mean
+$\mathbf{w}^{\top}\mathbf{x}$ and fixed variance $\sigma^2$, logistic
+regression a Bernoulli with $\pi = \sigma(\mathbf{w}^{\top}\mathbf{x})$. The
+weights are the parameters, $p + 1$ of them for $p$ attributes, however many
+values the attributes take. What is dropped is every conditional
+distribution the family cannot express: a curved mean (unless the basis
+supplies it), noise whose width grows with the floor area, heavy tails.
 
 The second question carries the fitting module of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>
 over: a share is the parameter value under which the observed data are most
@@ -310,12 +377,32 @@ rule do we choose the line?
 </div>
 
 
-| floor area $x$ (m²) | 40 | 60 | 80 | 100 | 120 |
-|---|---|---|---|---|---|
-| **price $y$ (k€)** | **170** | **200** | **290** | **340** | **400** |
 
-<div class="viz" data-viz="ml/conditional-gaussian" data-steps="1"
- data-params='{"view": "bells"}'></div>
+<div class="grid-3-1">
+
+
+<div class="column">
+
+<div class="viz viz-lg" data-viz="ml/conditional-gaussian" data-steps="1"></div>
+
+</div>
+
+
+<div class="column middle compact">
+
+| $x$ (m²) | $y$ (k€) |
+|---|---|
+| 40 | **170** |
+| 60 | **200** |
+| 80 | **290** |
+| 100 | **340** |
+| 120 | **400** |
+
+</div>
+
+
+</div>
+
 
 
 <div class="fragment c-note">
@@ -358,7 +445,7 @@ $$
 h\_{\mathbf{w}}(\mathbf{x}) = w\_0 + w\_1 x\_1 + \ldots + w\_p x\_p = \mathbf{w}^{\top}\mathbf{x},
 $$
 with $x\_0 = 1$ absorbing the intercept. The weights $\mathbf{w}$ are the
-parameters $θ$; the hypothesis space is $\mathbb{R}^{p+1}$.
+parameters $θ$; the hypothesis space, i.e. the space/set of all possible solutions, is $\mathbb{R}^{p+1}$. 
 
 </div>
 
@@ -431,8 +518,7 @@ $$
 \mathrm{RSS}(\mathbf{w}) = \sum\_{i=1}^{n}\big(y\_i - \mathbf{w}^{\top}\mathbf{x}\_i\big)^2
 $$
 
-RSS is a convex function of $\mathbf{w}$ — a bowl: every zero of its gradient
-is a minimum.
+RSS is a convex function of $\mathbf{w}$ — a bowl.
 
 </div>
 
@@ -473,18 +559,13 @@ the computational cost of obtaining them. The two are independent.
 ## Minimising RSS: Derivatives Set to Zero
 
 
-<div class="grid-3-2">
+<div class="grid-2">
 
 
 <div class="column">
 
-<span class="eyebrow">In general, one attribute</span>
-
-$$
-(\hat{w}\_0, \hat{w}\_1) = \arg\min\_{w\_0,\\, w\_1} \sum\_{i=1}^{n} \big(y\_i - w\_0 - w\_1 x\_i\big)^2
-$$
-
-At the bottom of the bowl both partial derivatives are zero:
+$\mathrm{RSS}(w\_0, w\_1) = \sum\_i (y\_i - w\_0 - w\_1 x\_i)^2$ is minimal where
+both partial derivatives are zero:
 
 $$
 \begin{aligned}
@@ -497,34 +578,44 @@ Rearranged: two linear equations in $w\_0, w\_1$.
 
 $$
 \begin{aligned}
-n\\, w\_0 + w\_1 \textstyle\sum\_i x\_i &= \textstyle\sum\_i y\_i
-\\\ w\_0 \textstyle\sum\_i x\_i + w\_1 \textstyle\sum\_i x\_i^2 &= \textstyle\sum\_i x\_i y\_i
+(1)\quad n\\, w\_0 + w\_1 \textstyle\sum\_i x\_i &= \textstyle\sum\_i y\_i
+\\\ (2)\quad w\_0 \textstyle\sum\_i x\_i + w\_1 \textstyle\sum\_i x\_i^2 &= \textstyle\sum\_i x\_i y\_i
 \end{aligned}
 $$
 
 </div>
 
 
-<div class="c-example fragment">
+<div class="column fragment">
 
-<span class="eyebrow">The five flats</span>
+(1) divided by $n$, with the means $\overline{x}, \overline{y}$:
 
 $$
-\begin{aligned}
-n &= 5, & \textstyle\sum x\_i &= 400,
-\\\ \textstyle\sum y\_i &= 1{,}400, & \textstyle\sum x\_i^2 &= 36{,}000,
-\\\ & & \textstyle\sum x\_i y\_i &= 124{,}000
-\end{aligned}
+w\_0 = \overline{y} - w\_1 \overline{x}
 $$
 
-Inserted:
+Inserted into (2), solved for $w\_1$:
 
 $$
 \begin{aligned}
-5\\, w\_0 + 400\\, w\_1 &= 1{,}400
-\\\ 400\\, w\_0 + 36{,}000\\, w\_1 &= 124{,}000
+(\overline{y} - w\_1 \overline{x}) \textstyle\sum\_i x\_i + w\_1 \textstyle\sum\_i x\_i^2 &= \textstyle\sum\_i x\_i y\_i
+\\\ w\_1 \big(\textstyle\sum\_i x\_i^2 - n\overline{x}^2\big) &= \textstyle\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}
 \end{aligned}
 $$
+
+
+<div class="c-important">
+
+$$
+\begin{aligned}
+\hat{w}\_1 &= \frac{\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}}{\sum\_i x\_i^2 - n\overline{x}^2}
+= \frac{\sum\_i (x\_i - \overline{x})(y\_i - \overline{y})}{\sum\_i (x\_i - \overline{x})^2}
+\\\ \hat{w}\_0 &= \overline{y} - \hat{w}\_1\\, \overline{x}
+\end{aligned}
+$$
+
+</div>
+
 
 </div>
 
@@ -542,62 +633,70 @@ uphill; at a minimum both components are zero. Stacking the components for
 $p$ attributes gives $\nabla\mathrm{RSS} = -2\mathbf{X}^{\top}(\mathbf{y} - \mathbf{X}\mathbf{w})$,
 the form used for the normal equations and for gradient descent.
 
-At the least-squares line both components are zero: the residuals
-$+10, -20, +10, 0, 0$ sum to 0, and $\sum\_i r\_i x\_i = 400 - 1{,}200 + 800 = 0$.
+Each equation, solved for one weight, is a line in the $(w\_0, w\_1)$-plane:
+(1) gives $w\_0 = (\sum\_i y\_i - w\_1 \sum\_i x\_i)/n$, the best intercept for a
+given slope; (2) gives $w\_1 = (\sum\_i x\_i y\_i - w\_0 \sum\_i x\_i)/\sum\_i x\_i^2$,
+the best slope for a given intercept. The least-squares solution is their
+intersection, found here by inserting (1) into (2).
+
+Solving (1) for $w\_0$ says that the line passes through the point of means
+$(\overline{x}, \overline{y})$. In the insertion, $\sum\_i x\_i = n\overline{x}$
+turns $\overline{y}\sum\_i x\_i$ into $n\overline{x}\\,\overline{y}$ and
+$\overline{x}\sum\_i x\_i$ into $n\overline{x}^2$. The last equality in the box
+is the centred form: $\sum\_i (x\_i - \overline{x})(y\_i - \overline{y}) =
+\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}$ and
+$\sum\_i (x\_i - \overline{x})^2 = \sum\_i x\_i^2 - n\overline{x}^2$. Dividing
+numerator and denominator by $n - 1$ gives
+$\hat{w}\_1 = \mathrm{cov}(x, y) / \mathrm{var}(x)$. The slope is undefined
+when all $x\_i$ are equal (the denominator is 0). The second derivatives
+($2n$, $2\sum\_i x\_i^2$, $2\sum\_i x\_i$) form a positive definite matrix unless
+all $x\_i$ are equal, so this is the minimum.
+
+For the five flats: $n = 5$, $\sum x\_i = 400$, $\sum y\_i = 1{,}400$,
+$\sum x\_i^2 = 36{,}000$, $\sum x\_i y\_i = 124{,}000$. At the least-squares line
+both components are zero: the residuals $+10, -20, +10, 0, 0$ sum to 0, and
+$\sum\_i r\_i x\_i = 400 - 1{,}200 + 800 = 0$.
 
 --
 
-## Solving for Intercept and Slope
+## Intercept and Slope for the Five Flats
+
+| floor area $x\_i$ (m²) | 40 | 60 | 80 | 100 | 120 | $\sum\_i$ |
+|---|---|---|---|---|---|---|
+| price $y\_i$ (k€) | 170 | 200 | 290 | 340 | 400 | 1,400 |
+| $x\_i^2$ | 1,600 | 3,600 | 6,400 | 10,000 | 14,400 | 36,000 |
+| $x\_i y\_i$ | 6,800 | 12,000 | 23,200 | 34,000 | 48,000 | 124,000 |
 
 
-<div class="grid-3-2">
+<div class="grid-2">
 
 
 <div class="column">
 
-<span class="eyebrow">In general</span>
-
-**Step 1.** Divide the first equation by $n$, solve for $w\_0$:
-
-$$
-\hat{w}\_0 = \overline{y} - \hat{w}\_1\\, \overline{x}
-$$
-
-**Step 2.** Insert $\hat{w}\_0$ into equation 2, solve for $w\_1$:
+$n = 5$, $\sum\_i x\_i = 400$; inserted into (1) and (2):
 
 $$
 \begin{aligned}
-(\overline{y} - w\_1 \overline{x}) \textstyle\sum\_i x\_i + w\_1 \textstyle\sum\_i x\_i^2 &= \textstyle\sum\_i x\_i y\_i
-\\\ w\_1 \big(\textstyle\sum\_i x\_i^2 - n\overline{x}^2\big) &= \textstyle\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}
-\\\ \hat{w}\_1 = \frac{\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}}{\sum\_i x\_i^2 - n\overline{x}^2}
-&= \frac{\sum\_i (x\_i - \overline{x})(y\_i - \overline{y})}{\sum\_i (x\_i - \overline{x})^2}
+(1)\quad 5\\, w\_0 + 400\\, w\_1 &= 1{,}400
+\\\ (2)\quad 400\\, w\_0 + 36{,}000\\, w\_1 &= 124{,}000
 \end{aligned}
 $$
 
 </div>
 
 
-<div class="c-example fragment">
+<div class="column fragment">
 
-<span class="eyebrow">The five flats</span>
-
-**Step 1.** $5 w\_0 + 400 w\_1 = 1{,}400$:
-
-$$
-\hat{w}\_0 = 280 - 80\\, \hat{w}\_1
-$$
-
-**Step 2.** Insert into equation 2:
+(1) divided by 5: $\ w\_0 = 280 - 80\\, w\_1$. Inserted into (2):
 
 $$
 \begin{aligned}
 400\\,(280 - 80\\, w\_1) + 36{,}000\\, w\_1 &= 124{,}000
 \\\ 4{,}000\\, w\_1 &= 12{,}000
-\\\ \hat{w}\_1 &= 3 \text{ k€/m²}
 \end{aligned}
 $$
 
-Step 1: $\hat{w}\_0 = 280 - 240 = 40$ k€
+$\hat{w}\_1 = 3$ k€/m², $\ \hat{w}\_0 = 280 - 80 \cdot 3 = 40$ k€.
 
 </div>
 
@@ -606,22 +705,22 @@ Step 1: $\hat{w}\_0 = 280 - 240 = 40$ k€
 
 
 Notes:
-Step 1 says the line passes through the point of means $(\overline{x}, \overline{y})$.
-In step 2, $\sum\_i x\_i = n\overline{x}$ turns
-$\overline{y}\sum\_i x\_i$ into $n\overline{x}\\,\overline{y}$ and
-$\overline{x}\sum\_i x\_i$ into $n\overline{x}^2$. The last equality is the
-centred form: $\sum\_i (x\_i - \overline{x})(y\_i - \overline{y}) = \sum\_i x\_i y\_i
-- n\overline{x}\\,\overline{y}$ and $\sum\_i (x\_i - \overline{x})^2 = \sum\_i x\_i^2
-- n\overline{x}^2$. Dividing numerator and denominator by $n - 1$ gives
-$\hat{w}\_1 = \mathrm{cov}(x, y) / \mathrm{var}(x)$; equivalently
-$\hat{w}\_1 = r\_{xy}\\, s\_y / s\_x$ with the correlation $r\_{xy} = 0.992$ for the
-flats. The slope is undefined when all $x\_i$ are equal (the denominator is
-0). The second derivatives ($2n$, $2\sum\_i x\_i^2$, $2\sum\_i x\_i$) form a
-positive definite matrix unless all $x\_i$ are equal, so this is the minimum.
+The general solution of the previous slide with the sums inserted:
+$\hat{w}\_1 = (124{,}000 - 5 \cdot 80 \cdot 280)/(36{,}000 - 5 \cdot 80^2) =
+12{,}000/4{,}000 = 3$. Equivalently $\hat{w}\_1 = r\_{xy}\\, s\_y / s\_x$ with the
+correlation $r\_{xy} = 0.992$ for the flats.
+
+In sums only, without means (multiply numerator and denominator by $n$):
+$\hat{w}\_1 = \dfrac{n\sum\_i x\_i y\_i - \sum\_i x\_i \sum\_i y\_i}{n\sum\_i x\_i^2 - (\sum\_i x\_i)^2}$
+and $\hat{w}\_0 = \dfrac{\sum\_i x\_i^2 \sum\_i y\_i - \sum\_i x\_i \sum\_i x\_i y\_i}{n\sum\_i x\_i^2 - (\sum\_i x\_i)^2}$,
+which is Cramer's rule applied to equations (1) and (2). For the flats the
+denominator is $5 \cdot 36{,}000 - 400^2 = 20{,}000$, so
+$\hat{w}\_1 = (620{,}000 - 560{,}000)/20{,}000 = 3$ and
+$\hat{w}\_0 = (50{,}400{,}000 - 49{,}600{,}000)/20{,}000 = 40$.
 
 Numbers: $n\overline{x}\\,\overline{y} = 5 \cdot 80 \cdot 280 = 112{,}000$ and
 $n\overline{x}^2 = 32{,}000$, so $124{,}000 - 112{,}000 = 12{,}000$ and
-$36{,}000 - 32{,}000 = 4{,}000$, the same numbers as in step 2 on the right.
+$36{,}000 - 32{,}000 = 4{,}000$, the same numbers as in the insertion on the slide.
 Centred: $x\_i - \overline{x} = -40, -20, 0, 20, 40$ and
 $y\_i - \overline{y} = -110, -80, 10, 60, 120$; the products sum to
 $4{,}400 + 1{,}600 + 0 + 1{,}200 + 4{,}800 = 12{,}000$. With divisor
@@ -783,6 +882,85 @@ with the floor area. Geometrically, $\mathbf{X}\hat{\mathbf{w}}$ is the
 orthogonal projection of $\mathbf{y}$ onto the column space. Numerical
 software solves the system by QR or Cholesky decomposition instead of forming
 the inverse.
+
+--
+
+<!-- .slide: class="smaller" -->
+## Orthogonal Residuals, Geometrically
+
+Each column of $n$ values is a vector in $\mathbb{R}^n$. **Why centre?**
+$\mathbf{r} \perp \mathbf{1}$ puts every least-squares line through
+$(\overline{x}, \overline{y})$, so subtracting the means removes the
+intercept: only the slope is left, in the plane of $\mathbf{x} - \overline{x}$
+and $\mathbf{y} - \overline{y}$.
+
+<div class="viz viz-full" data-viz="ml/residual-projection" data-steps="2"
+ data-params='{"start": 2}'></div>
+
+
+<div class="grid-2">
+
+
+<div class="fragment c-definition">
+
+**Slope $b$:** prediction $b(\mathbf{x} - \overline{x})$, residual
+$\mathbf{r}$ from there to $\mathbf{y} - \overline{y}$,
+$\\|\mathbf{r}\\|^2 = \mathrm{RSS}(b)$.
+
+</div>
+
+
+<div class="fragment c-insight">
+
+**Shortest $\mathbf{r}$:** $\mathbf{r} \perp \mathbf{x} - \overline{x}$, so
+$\hat{\mathbf{y}}$ is the **orthogonal projection** of $\mathbf{y}$ onto the
+column space of $\mathbf{X}$.
+
+</div>
+
+
+</div>
+
+
+Notes:
+The figure is exact for the five flats. In $\mathbb{R}^5$ the vectors
+$\mathbf{x} - \overline{x} = (-40, -20, 0, 20, 40)$ and
+$\mathbf{y} - \overline{y} = (-110, -80, 10, 60, 120)$ have lengths
+$\sqrt{4{,}000} \approx 63.2$ and $\sqrt{36{,}600} \approx 191.3$; the cosine
+of the angle between them is $12{,}000 / (63.2 \cdot 191.3) = 0.992$, the
+correlation $r\_{xy}$, so the angle is about $7°$. The axes of the figure are
+not m² and k€: each arrow is a whole dataset of five values, and the plane is
+the one these two vectors span. The residuals of the previous figures are
+vertical in the scatter plot (errors in $y$ only); here they are perpendicular
+to the column space. These are two different pictures of the same quantity.
+
+Why centring is allowed: the normal equation for the column of ones,
+$\mathbf{1}^{\top}\mathbf{r} = 0$, reads
+$\sum\_i (y\_i - a - b x\_i) = 0$, so $a = \overline{y} - b\\,\overline{x}$ and
+every least-squares line passes through the point of means. Substituting,
+$y\_i - \hat{y}\_i = (y\_i - \overline{y}) - b\\,(x\_i - \overline{x})$: the
+residuals, and hence the RSS, depend only on the centred values and the slope.
+The intercept is recovered afterwards from the means ($a = 280 - 3 \cdot 80 = 40$).
+
+Why centring is needed for the picture: the column space of $\mathbf{X}$ for
+the model $(1, x)$ is the plane spanned by $\mathbf{1}$ and $\mathbf{x}$ in
+$\mathbb{R}^5$; together with $\mathbf{y}$ that is three directions.
+$\mathbf{y} - \overline{y}\\,\mathbf{1}$ is $\mathbf{y}$ minus its projection
+onto $\mathbf{1}$ (the mean is the projection coefficient), so subtracting the
+means projects everything onto the orthogonal complement of $\mathbf{1}$,
+where one direction is left for the model and the fit reduces to the slope:
+$\hat{w}\_1 = \frac{(\mathbf{x} - \overline{x})^{\top}(\mathbf{y} - \overline{y})}{\\|\mathbf{x} - \overline{x}\\|^2}
+= 12{,}000 / 4{,}000 = 3$, the projection coefficient. For $b = 2$ the residual
+has squared length $4{,}600$, the RSS of the first candidate line on the RSS
+slide.
+
+At $b = 3$ Pythagoras holds:
+$\\|\mathbf{y} - \overline{y}\\|^2 = \\|\hat{\mathbf{y}} - \overline{y}\\|^2 + \\|\mathbf{r}\\|^2$,
+that is $36{,}600 = 36{,}000 + 600$: total variation = explained + residual.
+In general $\hat{\mathbf{y}} = \mathbf{H}\mathbf{y}$ with
+$\mathbf{H} = \mathbf{X}(\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}$,
+the projection matrix onto the column space ($\mathbf{H}^2 = \mathbf{H}$,
+$\mathbf{H}^{\top} = \mathbf{H}$).
 
 --
 
@@ -1040,41 +1218,22 @@ times larger. Compared with what?
 
 
 
-<div class="grid-2 fragment">
+<div class="c-definition fragment">
 
+**Baseline:** predict the mean $\overline{y}$ for every $\mathbf{x}$. Its RSS is
+the **total sum of squares**
 
-<div class="c-definition">
+$$\mathrm{TSS} = \sum\_{i=1}^{n} (y\_i - \overline{y})^2,
+\qquad R^2 = 1 - \frac{\mathrm{RSS}}{\mathrm{TSS}}.$$
 
-<span class="eyebrow">In general</span>
-
-**Baseline:** predict the mean $\overline{y}$, ignoring $\mathbf{x}$. Its RSS:
-$\mathrm{TSS} = \sum\_i (y\_i - \overline{y})^2 = n \cdot \mathrm{Var}(y)$.
-
-$R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}$, the share of the variance explained;
-unit-free. On training data: 0 = the baseline, 1 = every point on the line.
-
-</div>
-
-
-<div class="c-example">
-
-<span class="eyebrow">The five flats</span>
-
-| predict by | squared errors |
-|---|---|
-| the mean, 280 k€ | $\mathrm{TSS} = 36{,}600$ |
-| the line | $\mathrm{RSS} = 600$ |
-
-$R^2 = 1 - 600 / 36{,}600 = 0.984$
-
-</div>
-
+$R^2$ is the share of the variation around $\overline{y}$ that the model
+explains: unit-free, 0 = no better than the mean, 1 = every point on the line.
 
 </div>
 
 
 
-<div class="sidenote">
+<div class="sidenote fragment">
 
 **Training** $R^2$ never falls when an attribute is added, however useless;
 on new data it can be negative.
@@ -1103,14 +1262,33 @@ attributes.
 
 --
 
+## $R^2$ for the Five Flats
+
+<div class="viz viz-full" data-viz="ml/r-squared" data-steps="1"></div>
+
+<span class="fragment">$R^2 = 1 - \dfrac{600}{36{,}600} = 0.984$: the line
+explains 98% of the variation in the prices.</span>
+
+Notes:
+The figure (viz ml/r-squared) draws each error as a square of side
+$|y\_i - \text{prediction}|$: left the deviations from the mean (violet, TSS),
+right the residuals of the line (red, as in the RSS figure). $R^2$ is one
+minus the ratio of the red area to the violet area. The dashed violet line
+on the right is the mean, for comparison.
+
+--
+
 ## Linear in the Parameters
 
 
 <div class="c-definition">
 
-A model is **linear** when its prediction is linear in the **weights**, for a
-feature map $\boldsymbol{\phi}$ fixed before fitting:
-$h(\mathbf{x}) = \mathbf{w}^{\top}\boldsymbol{\phi}(\mathbf{x}) = \sum\_j w\_j\\,\phi\_j(\mathbf{x})$.
+A model is **linear** when its prediction is linear in the **weights**. For
+attributes $\mathbf{x} \in \mathbb{R}^p$, a feature map
+$\boldsymbol{\phi}: \mathbb{R}^p \to \mathbb{R}^m$ fixed before fitting and
+weights $\mathbf{w} \in \mathbb{R}^m$:
+$h(\mathbf{x}) = \mathbf{w}^{\top}\boldsymbol{\phi}(\mathbf{x}) = \sum\_{j=1}^{m} w\_j\\,\phi\_j(\mathbf{x})$.
+The plain model is $\boldsymbol{\phi}(\mathbf{x}) = (1, x\_1, \ldots, x\_p)$, $m = p + 1$.
 
 </div>
 
@@ -1137,8 +1315,8 @@ $$
 
 <span class="eyebrow">The five flats</span>
 
-$\boldsymbol{\phi}(x) = (1,\ x,\ x^2)$: the flat of 80 m² becomes the row
-$(1,\ 80,\ 6{,}400)$ of $\boldsymbol{\Phi}$.
+$\boldsymbol{\phi}(x) = (1,\ x,\ x^2)$, $p = 1$, $m = 3$: the flat of 80 m²
+becomes the row $(1,\ 80,\ 6{,}400)$ of $\boldsymbol{\Phi}$.
 
 </div>
 
@@ -1412,11 +1590,15 @@ $$
 
 <span class="eyebrow">An 80 m² flat</span>
 
-$c = 40 + 3 \cdot 80 = 280$ k€
+<span class="eq-3">**Assumed**</span> (values of the fit):
+$\mathbf{w} = (\eqc{40}, \eqc{3})$, $\sigma = \eqc{11}$ k€
 
-Take $\sigma = 11$ k€: $y = 280 + \varepsilon \sim \mathcal{N}(280,\ 11^2)$
+<span class="eq-2">**Given:**</span> $x = \eqb{80}$ m²
 
-95% of such prices: $280 \pm 21$ k€
+<span class="eq-1">**Computed:**</span>
+$c = \eqc{40} + \eqc{3} \cdot \eqb{80} = \eqa{280}$ k€,
+$y \sim \mathcal{N}(\eqa{280},\ \eqc{11}^2)$;
+95% of such prices: $\eqa{280 \pm 21}$ k€
 
 </div>
 
@@ -1434,15 +1616,17 @@ constant, provided $\varepsilon$ is independent of $\mathbf{x}$.
 
 The noise $\varepsilon$ must not depend on $\mathbf{x}$ for the conditional distribution
 to have the same standard deviation $\sigma$ at every floor area; that is the homoscedasticity row
-of "The Noise Model, Assumption by Assumption". $\sigma = 11$ k€ is the
-estimate $\hat\sigma\_{\mathrm{ML}}$ of "Estimating the Noise Variance $\sigma^2$".
+of "The Noise Model, Assumption by Assumption". In the example the weights and $\sigma$ are taken as known: $\mathbf{w} = (40, 3)$ is
+the least-squares line of the first module, $\sigma = 11$ k€ the estimate
+$\hat\sigma\_{\mathrm{ML}}$ of "Estimating the Noise Variance $\sigma^2$". Only
+the conditional mean and the 95% range ($\pm 1.96 \cdot 11 \approx \pm 21$ k€)
+are computed on this slide.
 
 --
 
 ## A Distribution at Every $x$
 
-<div class="viz viz-lg" data-viz="ml/conditional-gaussian" data-steps="2"
- data-params='{"view": "bells"}'></div>
+<div class="viz viz-lg" data-viz="ml/conditional-gaussian" data-steps="2"></div>
 
 At every $x$: $p(y \mid x) = \mathcal{N}(\mathbf{w}^{\top}\mathbf{x}, \sigma^2)$,
 with the **same variance** $\sigma^2$. The model contains no distribution over $x$.
@@ -1464,28 +1648,51 @@ its data. This is shortcut 3, model only $p(y \mid x)$, named in
 
 --
 
-## The Derivation
+<!-- .slide: class="smaller" -->
 
-With $p(y\_i \mid \mathbf{x}\_i, \mathbf{w}) = \mathcal{N}(y\_i \mid \mathbf{w}^{\top}\mathbf{x}\_i, \sigma^{2})$ (two slides back) and i.i.d. rows:
+## Maximum Likelihood for the Weights
+
+The **log-likelihood** of $\mathbf{w}$ is the log-density of the observed
+prices as a function of $\mathbf{w}$. The maximum likelihood estimate
+$\hat{\mathbf{w}}\_{\mathrm{ML}} = \arg\max\_{\mathbf{w}} \ell(\mathbf{w})$ makes
+the observed prices most probable:
+
+$$
+\ell(\mathbf{w}) = \log p(y\_1, \dots, y\_n \mid \mathbf{X}, \mathbf{w})
+\underset{\text{independent rows}}{=} \log \prod\_{i=1}^{n} p(y\_i \mid \mathbf{x}\_i, \mathbf{w})
+= \sum\_{i=1}^{n} \log \underbrace{p(y\_i \mid \mathbf{x}\_i, \mathbf{w})}\_{\text{identical form, same } \mathbf{w},\\, \sigma^2}
+$$
+
+Gaussian rows, $p(y\_i \mid \mathbf{x}\_i, \mathbf{w}) = \mathcal{N}(y\_i \mid \mathbf{w}^{\top}\mathbf{x}\_i, \sigma^{2})$, inserted:
 
 $$
 \ell(\mathbf{w}) = \sum\_{i=1}^{n} \log \frac{1}{\sqrt{2\pi\sigma^{2}}}
-\exp\left(-\frac{(y\_i - \mathbf{w}^{\top}\mathbf{x}\_i)^{2}}{2\sigma^{2}}\right)
-= \underbrace{-\frac{n}{2}\log(2\pi\sigma^{2})}\_{\text{no } \mathbf{w}} - \frac{1}{2\sigma^{2}} \mathrm{RSS}(\mathbf{w})
+\exp\left(-\frac{\eqe{(y\_i - \mathbf{w}^{\top}\mathbf{x}\_i)^{2}}}{2\sigma^{2}}\right)
+= \underbrace{-\frac{n}{2}\log(2\pi\sigma^{2})}\_{\text{no } \mathbf{w}} -
+\frac{1}{2\sigma^{2}} \underbrace{\eqe{\sum\_{i=1}^{n} (y\_i - \mathbf{w}^{\top}\mathbf{x}\_i)^{2}}}\_{\eqe{\mathrm{RSS}(\mathbf{w})}}
 $$
 
 
 <div class="c-important">
 
-Maximising the Gaussian log-likelihood **is** minimising RSS:
-$\hat{\mathbf{w}}\_{\mathrm{ML}} = \hat{\mathbf{w}}\_{\mathrm{OLS}}$. The squared error
-is, up to the factor $-1/(2\sigma^2)$, the exponent of the Gaussian density.
+$\hat{\mathbf{w}}\_{\mathrm{ML}} = \arg\min\_{\mathbf{w}} \mathrm{RSS}(\mathbf{w}) = \hat{\mathbf{w}}\_{\mathrm{OLS}}$:
+maximising the Gaussian log-likelihood **is** minimising RSS.
 
 </div>
 
 
 Notes:
-The first term does not depend on $\mathbf{w}$ and $1/(2\sigma^2) > 0$, so for
+Why the logarithm: $\log$ is strictly increasing, so the likelihood and the
+log-likelihood have the same arg max; the log turns the product over rows into
+a sum and the Gaussian exponent into a quadratic. Why maximise: the likelihood
+measures how probable the observed data are under $\mathbf{w}$; the maximum
+likelihood estimate is the peak of this function, as for $\theta$ in Lecture 03
+(Keep the Peak). Maximising $\ell$ is the same as minimising the negative
+log-likelihood $-\ell(\mathbf{w})$, the form in which it is used as a loss.
+
+The green term is the squared residual of row $i$; summed over the rows
+it is $\mathrm{RSS}(\mathbf{w})$ of the first module. The squared error is, up to the factor $-1/(2\sigma^2)$, the exponent of the
+Gaussian density. The first term does not depend on $\mathbf{w}$ and $1/(2\sigma^2) > 0$, so for
 every fixed $\sigma^2$ the arg max of $\ell$ over $\mathbf{w}$ is the arg min of
 RSS. The value of $\sigma^2$ therefore does not affect $\hat{\mathbf{w}}$; it is
 estimated afterwards from the residuals. The i.i.d. assumption is what turns the
@@ -1508,6 +1715,8 @@ The model: $y = \mathbf{w}^{\top}\mathbf{x} + \varepsilon$, $\ \varepsilon \sim 
 | $\mathrm{Var}(\varepsilon \mid \mathbf{x}) = \sigma^2$ | **homoscedastic**: one width at every $x$ | no fan shape |
 | errors independent across rows | one flat's error says nothing of another's | no pattern in time or space |
 | $\varepsilon$ Gaussian | thin tails: large errors are rare | no heavy tails, few outliers |
+
+Together: $\varepsilon\_1, \dots, \varepsilon\_n$ **i.i.d.**, independent (row 3) with one law for every flat (rows 1, 2, 4).
 
 
 <div class="c-insight">
@@ -1544,6 +1753,67 @@ intervals fail first.
 
 --
 
+## The Noise Term: Aleatoric Uncertainty
+
+$\varepsilon$ is everything about the price that the attributes do not
+determine. The model has both kinds of uncertainty:
+
+
+<div class="grid-2">
+
+
+<div class="card">
+
+### Aleatoric: the noise $\varepsilon$
+Flats with the same floor area still differ in price (location, condition).
+$\sigma^2$ measures this spread. More flats estimate $\sigma^2$ more
+precisely but do not reduce it; more attributes can.
+
+</div>
+
+
+<div class="card fragment">
+
+### Epistemic: the parameters $\mathbf{w}, \sigma^2$
+They are estimated from $n$ flats, and other flats would give other
+estimates. This uncertainty shrinks as $n$ grows.
+
+</div>
+
+
+</div>
+
+
+
+<div class="fragment c-warning">
+
+A wrong shape (row 1 violated) is epistemic uncertainty about the model, but
+it ends up in the residuals and is counted as noise: $\hat\sigma^2$ comes out
+too large.
+
+</div>
+
+
+Notes:
+Aleatoric and epistemic uncertainty as in
+<a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a>. The noise term collects
+everything that the attributes do not determine. Whether that variation is
+irreducible depends on the attributes: with the district as a further
+attribute, part of today's $\varepsilon$ becomes part of
+$\mathbf{w}^{\top}\mathbf{x}$, and $\sigma^2$ shrinks. With fixed attributes,
+more rows estimate $\sigma^2$ more precisely but do not make it smaller. The
+uncertainty about the weights behaves the other way: their covariance
+$\sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$ shrinks roughly like $1/n$. A
+prediction for a new flat carries both: the aleatoric $\sigma^2$, and the
+epistemic uncertainty of $\hat{\mathbf{w}}^{\top}\mathbf{x}\_\*$, which grows
+with the distance of $\mathbf{x}\_\*$ from the data. A misspecified shape
+(row 1 violated, e.g. a curved relationship fitted by a line) is a form of
+epistemic uncertainty about the model; it inflates the residuals and is then
+mistaken for noise.
+
+--
+
+<!-- .slide: id="noise-variance" -->
 ## Estimating the Noise Variance $\sigma^2$
 
 The model has a second parameter, the noise variance $\sigma^2$. Least
@@ -1570,8 +1840,8 @@ the mean squared residual.
 
 <div class="fragment c-warning">
 
-Biased low: $\mathbb{E}[\hat\sigma^2\_{\mathrm{ML}}] < \sigma^2$, because
-$\hat{\mathbf{w}}$ minimises RSS on the same data.
+**Biased low:** on average RSS$/n$ is smaller than $\sigma^2$
+([why](#/sigma-biased-low)). Dividing by $n - p - 1$ corrects it.
 
 </div>
 
@@ -1588,6 +1858,8 @@ Residuals $+10, -20, +10, 0, 0$; $\mathrm{RSS} = 600$
 $\hat{\sigma}^2\_{\mathrm{ML}} = 600 / 5 = 120$
 
 $\hat{\sigma}\_{\mathrm{ML}} \approx 11.0$ k€
+
+Unbiased: $600 / (5 - 2) = 200$, $\ \hat\sigma \approx 14.1$ k€
 
 </div>
 
@@ -1609,118 +1881,59 @@ Least squares estimates only $\mathbf{w}$; $\sigma$ turns the line into a
 conditional distribution, and it enters that distribution, the plug-in band ($\pm 1.96\\,\hat\sigma$)
 and the standard error of $\hat{\mathbf{w}}$.
 
+Why RSS$/n$ is too small, and by how much: appendix, "Why $\hat\sigma^2\_{\mathrm{ML}}$ Is
+Biased Low" and "The Bias of $\hat\sigma^2\_{\mathrm{ML}}$: Degrees of Freedom". The
+relative bias $(p + 1)/n$ is 40% for the five flats and 10% for $n = 20$. The
+standard errors and the $t$-interval use the unbiased
+$\hat\sigma^2 = \mathrm{RSS}/(n - p - 1)$, for the flats 14.1 k€.
+
 Flats: $600 / 5 = 120$ gives $\hat\sigma\_{\mathrm{ML}} \approx 11.0$ k€, the
 standard deviation of the conditional distributions on "A Distribution at
 Every $x$" and of the plug-in band.
 
 --
 
-<!-- .slide: class="smaller" -->
+## The Estimate Is a Random Variable
 
-## The Bias of $\hat\sigma^2\_{\mathrm{ML}}$: Degrees of Freedom
-
-$\hat{\mathbf{w}}$ minimises RSS on the same data, so the residuals are on
-average smaller than the noise.<br>
-Hat matrix $\mathbf{H} = \mathbf{X}(\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}$: fitted values $\mathbf{X}\hat{\mathbf{w}} = \mathbf{H}\mathbf{y}$; $\ \mathbf{X}$ has rank $p + 1$.
+$\mathbf{w}$: the **true** weights. $\hat{\mathbf{w}}$: the **estimate**, which changes with the noise in $\mathbf{y}$.
 
 $$
 \begin{aligned}
-\mathbf{r} &= \mathbf{y} - \mathbf{H}\mathbf{y} = (\mathbf{I} - \mathbf{H})(\mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}) = (\mathbf{I} - \mathbf{H})\\,\boldsymbol{\varepsilon}
-&& \text{since } \mathbf{H}\mathbf{X} = \mathbf{X}
-\\\ \mathrm{RSS} &= \mathbf{r}^{\top}\mathbf{r} = \boldsymbol{\varepsilon}^{\top}(\mathbf{I} - \mathbf{H})\\,\boldsymbol{\varepsilon}
-&& \text{since } (\mathbf{I} - \mathbf{H})^{\top}(\mathbf{I} - \mathbf{H}) = \mathbf{I} - \mathbf{H}
-\\\ \mathbb{E}[\mathrm{RSS}] &= \textstyle\sum\_{i,j} (\mathbf{I} - \mathbf{H})\_{ij}\\, \mathbb{E}[\varepsilon\_i \varepsilon\_j] = \sigma^2\\, \mathrm{tr}(\mathbf{I} - \mathbf{H})
-&& \text{since } \mathbb{E}[\varepsilon\_i \varepsilon\_j] = \sigma^2 \text{ if } i = j, \text{ else } 0
-\\\ &= \sigma^2\\,\big(n - \mathrm{tr}\\,\mathbf{H}\big) = \sigma^2\\,(n - p - 1)
-&& \text{since } \mathrm{tr}\\,\mathbf{H} = \mathrm{tr}\big((\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{X}\big) = p + 1
+\hat{\mathbf{w}} &= \mathbf{A}\\,\mathbf{y} && \text{normal equations, } \mathbf{A} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}
+\\\ &= \mathbf{A}(\mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}) && \text{insert } \mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}
+\\\ &= \mathbf{w} + \mathbf{A}\\,\boldsymbol{\varepsilon} && \mathbf{A}\mathbf{X} = \mathbf{I}\text{: the true } \mathbf{w} \text{ plus the noise, mapped}
 \end{aligned}
-$$
-
-
-<div class="grid-2">
-
-
-<div class="c-definition fragment">
-
-$\mathbb{E}[\hat\sigma^2\_{\mathrm{ML}}] = \frac{n - p - 1}{n}\\,\sigma^2$
-
-Unbiased: $\hat\sigma^2 = \mathrm{RSS} / (n - p - 1)$
-
-$n - p - 1$: the **residual degrees of freedom**
-
-</div>
-
-
-<div class="c-example fragment">
-
-<span class="eyebrow">The five flats</span>
-
-$\sum\_i r\_i = 0$ and $\sum\_i r\_i x\_i = 0$
-
-5 residuals, 2 constraints: 3 degrees of freedom
-
-$\hat\sigma^2 = 600 / 3 = 200$, $\ \hat\sigma \approx 14.1$ k€
-
-</div>
-
-
-</div>
-
-
-Notes:
-$\mathrm{tr}$ is the trace, the sum of the diagonal entries; $\mathrm{tr}(\mathbf{A}\mathbf{B}) = \mathrm{tr}(\mathbf{B}\mathbf{A})$
-gives the last line. $\mathbf{H}$ is the orthogonal projection onto the column
-space of $\mathbf{X}$ (it is symmetric and $\mathbf{H}^2 = \mathbf{H}$, hence the
-second line); $\mathbf{I} - \mathbf{H}$ projects onto its orthogonal
-complement, of dimension $n - p - 1$. The residual vector lives in that
-complement: the fit removes the $p + 1$ components of the noise that lie in the
-column space, and RSS keeps only the other $n - p - 1$. The third line uses
-only $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$, not normality.
-
-The constraints are the normal equations $\mathbf{X}^{\top}\mathbf{r} = \mathbf{0}$,
-one per weight. For the five flats: $10 - 20 + 10 + 0 + 0 = 0$ and
-$400 - 1{,}200 + 800 + 0 + 0 = 0$. The diagonal of $\mathbf{H}$ (the leverages
-$1/n + (x\_i - \overline{x})^2 / \sum\_j (x\_j - \overline{x})^2$) is $0.6, 0.3,
-0.2, 0.3, 0.6$, summing to $2 = p + 1$.
-
-The case $p = 0$ (no attribute, $\mathbf{X}$ a column of ones) gives the
-sample variance with divisor $n - 1$ of
-<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>. The relative bias $(p + 1)/n$
-is 40% for $n = 5$, $p = 1$, and 10% for $n = 20$. It always points the same way:
-taking the peak in $\sigma^2$ jointly with $\mathbf{w}$
-(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) makes the model look less noisy than the process that
-generated the data. The standard errors and the $t$-interval on the next slide
-use the unbiased $\hat\sigma = 14.1$ k€.
-
---
-
-## The Estimate Is a Random Variable
-
-$\hat{\mathbf{w}}$ is computed from $\mathbf{y}$, which contains the noise: over
-repeated samples at the same $\mathbf{x}\_1, \dots, \mathbf{x}\_n$ it varies. Insert $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}$ into the normal equations:
-
-$$
-\hat{\mathbf{w}} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{y}
-= \mathbf{w} + \mathbf{A}\\,\boldsymbol{\varepsilon},
-\qquad \mathbf{A} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}
 $$
 
 | property of $\hat{\mathbf{w}}$ | needs | because |
 |---|---|---|
 | unbiased: $\mathbb{E}[\hat{\mathbf{w}}] = \mathbf{w}$ | $\mathbb{E}[\boldsymbol{\varepsilon}] = \mathbf{0}$ | $\mathbb{E}[\mathbf{w} + \mathbf{A}\boldsymbol{\varepsilon}] = \mathbf{w} + \mathbf{A}\\,\mathbb{E}[\boldsymbol{\varepsilon}]$ |
-| $\mathrm{Cov}(\hat{\mathbf{w}}) = \sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$ | $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$ | $\mathrm{Cov}(\mathbf{A}\boldsymbol{\varepsilon}) = \mathbf{A}\\,\sigma^2\mathbf{I}\\,\mathbf{A}^{\top} = \sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$ |
-| $\hat{\mathbf{w}}$ exactly normal, for every $n$ | $\boldsymbol{\varepsilon}$ Gaussian | a linear function of a Gaussian vector is Gaussian |
-| standard error $\mathrm{SE}(\hat{w}\_j) = \hat\sigma\sqrt{[(\mathbf{X}^{\top}\mathbf{X})^{-1}]\_{jj}}$ | $\sigma$ replaced by $\hat\sigma$ | square root of the $j$-th diagonal entry of $\mathrm{Cov}(\hat{\mathbf{w}})$ |
-
-
-<div class="c-insight">
-
-$\hat{\mathbf{w}}$ is $\mathbf{w}$ plus a linear function of $\boldsymbol{\varepsilon}$ and inherits its properties.
-
-</div>
-
+| $\mathrm{Cov}(\hat{\mathbf{w}}) = \sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$ | $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$ (i.i.d. errors) | $\mathrm{Cov}(\mathbf{A}\boldsymbol{\varepsilon}) = \mathbf{A}\\,\sigma^2\mathbf{I}\\,\mathbf{A}^{\top} = \sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$ |
+| $\hat{\mathbf{w}}$ exactly normal | $\boldsymbol{\varepsilon}$ Gaussian | linear in a Gaussian vector |
+| $\mathrm{SE}(\hat{w}\_j) = \hat\sigma\sqrt{[(\mathbf{X}^{\top}\mathbf{X})^{-1}]\_{jj}}$ | $\sigma$ replaced by $\hat\sigma$ | noise × how weakly the data fix $w\_j$ |
 
 Notes:
+Repeated samples are new prices at the same floor areas $\mathbf{x}\_1, \dots, \mathbf{x}\_n$ ($\mathbf{X}$ fixed): only $\boldsymbol{\varepsilon}$ changes, and $\hat{\mathbf{w}}$ with it.
+
+The estimate is the true $\mathbf{w}$ plus a linear function of the noise, so it inherits the noise's properties: the "needs" column lists the assumption on $\boldsymbol{\varepsilon}$ behind each row.
+
+$\mathbf{A}\mathbf{X} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{X} = \mathbf{I}$: least squares reproduces the weights exactly when there is no noise. Everything $\hat{\mathbf{w}}$ gets wrong comes from $\mathbf{A}\boldsymbol{\varepsilon}$, the noise mapped into weight space. $\mathbf{w}$ is never observed; the identity is used only to derive the properties in the table.
+
+Standard error of the flats' slope: $14.1 / \sqrt{4{,}000} = 0.22$ k€/m².
+
+Why $\sigma^2\mathbf{I}$: the diagonal of $\mathrm{Cov}(\boldsymbol{\varepsilon})$
+holds the variance of each row's error, the off-diagonal entries the
+covariances between rows. Equal diagonal entries are homoscedasticity, zero
+off-diagonal entries uncorrelated rows; i.i.d. errors with variance
+$\sigma^2$ give both. The result needs only this, not full independence.
+
+Why the standard error is not simply $\hat\sigma$: $[(\mathbf{X}^{\top}\mathbf{X})^{-1}]\_{jj}$
+is 1 only by accident. It measures how much the data constrain $w\_j$: for the
+slope of one attribute it is $1 / \sum\_i (x\_i - \overline{x})^2$, so floor
+areas spread widely pin the slope down and the standard error shrinks; more
+rows shrink it too, as the sum grows with $n$. For the flats,
+$1/4{,}000$: the slope's standard error is $\hat\sigma/63.2$, not $\hat\sigma$.
+
 What the slide teaches: $\hat{\mathbf{w}}$ is computed from random prices, so
 it is itself random. Repeating the sale of flats with the same floor areas
 would give a different line each time; the spread of those lines is the
@@ -1754,37 +1967,91 @@ is the parameter term of the villa band on the next slide.
 
 --
 
+<!-- .slide: class="smaller" -->
 ## The Villa Again
 
-<div class="viz viz-lg" data-viz="ml/conditional-gaussian" data-steps="2"
- data-params='{"view": "villa"}'></div>
+
+<div class="grid-3-2">
 
 
-<div class="q">
+<div class="column">
 
-The band is as narrow at the villa as at a flat. Is the model as sure?
+<div class="viz viz-full" data-viz="ml/extrapolation-band" data-steps="3"></div>
+
+<!-- explicit indices: this box sits before the answer in the DOM but comes after it -->
+<div class="c-warning fragment" data-fragment-index="1">
+
+**Extrapolation is risky:** far from the data the uncertainty about
+$\mathbf{w}$ dominates, and even the wide band assumes the line still holds
+at 600 m².
+
+</div>
+
+</div>
+
+
+<div class="column">
+
+
+<div class="c-definition">
+
+**Plug-in band:** plug the estimates $\hat{\mathbf{w}}, \hat\sigma$ into
+$p(y \mid \mathbf{x})$ as if they were the true values:
+$\hat{y}(\mathbf{x}) \pm 1.96\\,\hat\sigma = \hat{y} \pm 21$ k€, 95% of new
+prices. It counts only the noise of one price, so it is equally wide at every $x$.
 
 </div>
 
 
 
-<div class="fragment">
+<div class="q">
 
-No: the **plug-in band** $\pm 21$ k€ counts only the noise. Add the
-uncertainty about $\hat{\mathbf{w}}$ (previous slide) and the band for a new
-price grows off the data: $\pm 178$ k€ at the villa.
+At the villa as narrow as at a flat. Is the model as sure?
+
+</div>
+
+
+<div class="fragment" data-fragment-index="0">
+
+No. Other samples of five prices give other fits (orange): $\hat{\mathbf{w}}$
+is random, its slope varies by about $\pm 0.2$ k€/m². Every fit passes near the
+mean flat, so a slope error moves the prediction by
+$(\hat{w}\_1 - w\_1)(x - \overline{x})$: hardly at 80 m², $\pm 100$ k€ at the
+villa, 520 m² away. Both: $\pm 24$ k€ at 80&nbsp;m², $\pm 178$ k€ at 600 m².
+
+</div>
+
+</div>
+
 
 </div>
 
 
 Notes:
-Step 0: the fit and the plug-in band $\hat{y} \pm 1.96\\,\hat\sigma = \pm 21$ k€,
-which treats $\hat{\mathbf{w}}$ as exact. Step 1: the villa of
-<a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a> at 600 m², predicted at $40 + 3 \cdot 600 = 1{,}840$ k€ with the same
-$\pm 21$ k€. Step 2: the band that also counts the uncertainty about the two
-weights, half-width
+The figure (viz ml/extrapolation-band) plots the distance from the fitted
+line, price $- \hat{y}(x)$: on a price axis up to 2,000 k€ the difference
+between $\pm 21$ and $\pm 178$ k€ would hardly be visible. The fitted line is
+the zero line; the flats appear as their residuals $+10, -20, +10, 0, 0$.
+Step 0: the plug-in band $\hat{y} \pm 1.96\\,\hat\sigma = \pm 21$ k€, which
+treats $\hat{\mathbf{w}}$ as exact. Step 1: the villa of
+<a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a> at 600 m², predicted at
+$40 + 3 \cdot 600 = 1{,}840$ k€ with the same $\pm 21$ k€. Step 2: 20
+simulated repetitions of the sale: five new prices at the same floor areas,
+drawn from the fitted line with noise $\mathcal{N}(0, \hat\sigma^2)$, each
+fitted by least squares. Their slopes differ because their noise differs
+(the sampling distribution of "The Estimate Is a Random Variable"); they
+cross near 80 m² and fan out. Step 3: the band that also counts the
+uncertainty about the two weights, half-width
 $1.96\\,\hat\sigma\sqrt{1 + 1/n + (x - \overline{x})^2 / \sum\_i (x\_i - \overline{x})^2}$:
 $\pm 24$ k€ at 80 m², $\pm 178$ k€ at 600 m².
+
+Why the distance matters: every line through the point of means (80 m²,
+280 k€) with a slightly different slope fits the flats almost as well. These
+lines agree near 80 m² and fan out away from it, so an error in the slope is
+multiplied by the distance from the mean floor area. With
+$\hat\sigma\_{\mathrm{ML}}$ the slope's standard error is $10.95/63.2 = 0.17$;
+times 520 m² that is $\pm 90$ k€ for one standard error, the bulk of the
+$\pm 178$ k€.
 
 Both are approximate prediction bands for a new price, not confidence
 intervals for the mean price. The extra terms are
@@ -1807,15 +2074,26 @@ question about the model that no band computed from flats can answer.
 ## Gauss–Markov: Best Among Linear Unbiased
 
 
-<div class="c-definition">
+<div class="q">
+
+$\hat{\mathbf{w}}$ is unbiased. Could another unbiased estimator scatter less?
+
+</div>
+
+
+
+<div class="c-definition fragment">
 
 **Theorem (Gauss–Markov).** Let $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}$
 with $\mathbf{X}$ fixed and of full column rank, $\mathbb{E}[\boldsymbol{\varepsilon}] = \mathbf{0}$
-and $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$. For every
+and $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$, and let
+$\hat{\mathbf{w}} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{y}$
+be the least-squares estimate. For every other
 estimator $\tilde{\mathbf{w}} = \mathbf{C}\mathbf{y}$ that is unbiased for all
-$\mathbf{w}$, the matrix $\mathrm{Cov}(\tilde{\mathbf{w}}) - \mathrm{Cov}(\hat{\mathbf{w}})$
-is positive semi-definite: least squares is the **best linear unbiased
-estimator** (BLUE).
+$\mathbf{w}$, and for every combination $\mathbf{a}^{\top}\mathbf{w}$ (one weight, a
+prediction $\mathbf{x}^{\top}\mathbf{w}$):
+$\ \mathrm{Var}(\mathbf{a}^{\top}\tilde{\mathbf{w}}) \ge \mathrm{Var}(\mathbf{a}^{\top}\hat{\mathbf{w}})$.
+Least squares is the **best linear unbiased estimator** (BLUE).
 
 </div>
 
@@ -1832,10 +2110,28 @@ $$
 \qquad (\text{cross terms } \propto \mathbf{D}\mathbf{X} = \mathbf{0})
 $$
 
+so $\mathrm{Var}(\mathbf{a}^{\top}\tilde{\mathbf{w}}) - \mathrm{Var}(\mathbf{a}^{\top}\hat{\mathbf{w}}) = \sigma^2\\,\mathbf{a}^{\top}\mathbf{D}\mathbf{D}^{\top}\mathbf{a} = \sigma^2\lVert\mathbf{D}^{\top}\mathbf{a}\rVert^2 \ge 0$.
+
+</div>
+
+
+
+<div class="sidenote fragment">
+
+**No Gaussian noise needed**, only mean 0, equal variance, uncorrelated. With
+Gaussian noise $\hat{\mathbf{w}}$ is best among **all** unbiased estimators, linear or not.
+
 </div>
 
 
 Notes:
+The question follows from the previous slides: least squares is unbiased and
+its covariance is known, but other estimators are unbiased too — for example
+the line through the two outermost flats, or a weighted least-squares fit with
+arbitrary fixed weights. Each is a linear function of the prices and on
+average right; the theorem says none of them has a smaller variance, for any
+weight, difference of weights or prediction.
+
 "Linear" means linear in the observed prices $\mathbf{y}$, with $\mathbf{C}$
 depending only on $\mathbf{X}$; "unbiased" means
 $\mathbb{E}[\mathbf{C}\mathbf{y}] = \mathbf{C}\mathbf{X}\mathbf{w} = \mathbf{w}$
@@ -1845,12 +2141,20 @@ and $\mathbf{D}\mathbf{D}^{\top}$ is positive semi-definite because
 $\mathbf{a}^{\top}\mathbf{D}\mathbf{D}^{\top}\mathbf{a} = \lVert\mathbf{D}^{\top}\mathbf{a}\rVert^2 \ge 0$.
 Equality holds only for $\mathbf{D} = \mathbf{0}$.
 
+In matrix form the theorem says that $\mathrm{Cov}(\tilde{\mathbf{w}}) - \mathrm{Cov}(\hat{\mathbf{w}})$
+is positive semi-definite ($\mathbf{a}^{\top}\mathbf{M}\mathbf{a} \ge 0$ for
+every $\mathbf{a}$), using $\mathrm{Var}(\mathbf{a}^{\top}\tilde{\mathbf{w}}) = \mathbf{a}^{\top}\mathrm{Cov}(\tilde{\mathbf{w}})\\,\mathbf{a}$.
 Positive semi-definite difference means: for every linear combination
 $\mathbf{a}^{\top}\mathbf{w}$ — a single weight, a difference of weights, a
 prediction $\mathbf{x}\_\*^{\top}\mathbf{w}$ — the least-squares estimate has the
 smallest variance among linear unbiased estimators. The theorem uses only the
 first two moments of the noise: no normality, no independence beyond
-uncorrelatedness. It ranks only linear unbiased estimators. A biased
+uncorrelatedness. With Gaussian noise the restriction to linear estimators can be dropped:
+$\hat{\mathbf{w}}$ then attains the Cramér–Rao bound, the inverse Fisher
+information $\sigma^2(\mathbf{X}^{\top}\mathbf{X})^{-1}$, and is the
+minimum-variance unbiased estimator among all estimators. Under heavy-tailed
+noise (Laplace, Student-$t$) a non-linear unbiased estimator can beat it,
+which is the case for the absolute error of the next module. It ranks only linear unbiased estimators. A biased
 estimator can have a smaller mean squared error ($\text{bias}^2 + \text{variance}$):
 for ridge regression some $\lambda > 0$ always beats least squares (Hoerl &
 Kennard, 1970), and robust estimators (absolute error, Huber) are not linear
@@ -1944,9 +2248,9 @@ the price becomes additive noise of constant variance.
 Least squares **is** maximum likelihood under Gaussian noise: the loss states
 the noise model, and the model is a distribution $p(y \mid x)$. Each noise
 assumption buys a property of $\hat{\mathbf{w}}$ — unbiased, BLUE
-(Gauss–Markov, no normality needed), exactly normal. It is also a **peak**:
-$\hat{\sigma}^2$ divides by $n$, and the plug-in band ignores the uncertainty
-about $\mathbf{w}$.
+(Gauss–Markov, no normality needed), exactly normal. But the fit keeps only the **peak**: the plug-in band treats
+$\hat{\mathbf{w}}$ as exact, and $\hat{\sigma}^2\_{\mathrm{ML}} = \mathrm{RSS}/n$
+underestimates the noise.
 
 </div>
 
@@ -1978,9 +2282,119 @@ leave the likelihood without a finite peak.
 
 --
 
+## Gaussian Noise Gives the Loss
+
+
+<div class="flow-row">
+
+
+<div class="stat-card concept">
+
+### $\varepsilon\_i \sim \mathcal{N}(0, \sigma^2)$
+noise model: $y\_i = \mathbf{w}^{\top}\mathbf{x}\_i + \varepsilon\_i$, i.i.d.
+
+</div>
+
+
+<div class="flow-arrow">
+
+→
+
+</div>
+
+
+<div class="stat-card concept">
+
+### $\mathrm{RSS}(\mathbf{w}) / 2\sigma^2$
+loss: $-\log p(D \mid \mathbf{w})$ + const
+
+</div>
+
+
+<div class="flow-arrow">
+
+→
+
+</div>
+
+
+<div class="stat-card concept">
+
+### $\hat{\mathbf{w}}$
+minimiser: normal equations or gradient descent
+
+</div>
+
+
+</div>
+
+
+
+<div class="fragment">
+
+Gradient descent steps against the gradient of the loss:
+
+$$
+\nabla\_{\mathbf{w}} \big({-\log p(D \mid \mathbf{w})}\big) = -\frac{1}{\sigma^2}\sum\_{i=1}^{n} e\_i\\,\mathbf{x}\_i,
+\quad e\_i = y\_i - \mathbf{w}^{\top}\mathbf{x}\_i
+\qquad\Longrightarrow\qquad
+\mathbf{w} \leftarrow \mathbf{w} + \eta \sum\_{i=1}^{n} e\_i\\,\mathbf{x}\_i
+$$
+
+Each row pulls the line with its error $e\_i$: the LMS rule.
+
+</div>
+
+
+
+<div class="q-list">
+
+
+<div class="fragment">
+
+**One error pulls too much?** What if one row's $e\_i$ is huge, say a typo?
+
+</div>
+
+
+<div class="fragment">
+
+**Another noise model?** What changes if we assume another density for $\varepsilon$?
+
+</div>
+
+
+</div>
+
+
+Notes:
+A recap of "Maximum Likelihood for the Weights" and "Gradient Descent and the
+LMS Rule". The noise model fixes the loss: the negative log-likelihood of
+i.i.d. Gaussian noise is $\mathrm{RSS}/2\sigma^2$ plus
+$\tfrac{n}{2}\log 2\pi\sigma^2$, which does not depend on $\mathbf{w}$. Its
+gradient is $-\tfrac{1}{\sigma^2}\mathbf{X}^{\top}(\mathbf{y} - \mathbf{X}\mathbf{w})$;
+the factor $1/\sigma^2$ is absorbed into the learning rate $\eta$, which gives
+the batch rule of module 1, and one row at a time the LMS rule.
+
+Gradient descent needs only the gradient of the loss, so it applies to every
+noise model, including those without a closed form: the Laplace model of this
+module (absolute error, with a kink at 0, so subgradients) and logistic
+regression in the next module. For Gaussian and Laplace noise the loss is
+convex (both densities are log-concave), so gradient descent finds the
+global minimum; for heavier-tailed models such as the Student-$t$ it need not.
+
+The two questions are the module's agenda. A row with a huge error dominates
+the step and the fit: the typo of the next slide. Another density for
+$\varepsilon$ gives another loss, another gradient and another line: the
+Laplace noise model gives absolute error, whose gradient is
+$\mathrm{sign}(e\_i)\\,\mathbf{x}\_i / b$, so each row pulls with at most a
+constant force.
+
+--
+
 ## One Typo, a Different Line
 
-A sixth flat of 110 m² is entered as **37 k€** instead of 370. Six rows, one wrong.
+A sixth flat of 110 m² is entered as **37 k€** instead of 370k. Six rows, one wrong.
 
 
 <div class="q">
@@ -2011,12 +2425,27 @@ row dominate.
 </div>
 
 
+
+<div class="fragment q">
+
+Would another error, such as the absolute $\lvert y\_i - \hat{y}\_i \rvert$, let the typo pull less?
+
+</div>
+
+
 Notes:
 Least squares with the typo row: $\hat{y} = 133.5 + 1.247\\,x$. The typo's
 prediction is $133.5 + 1.247 \cdot 110 \approx 271$ k€, residual
 $37 - 271 \approx -234$ k€, squared about 54,600 k€²; the five correct flats
-had RSS 600 around their own line. Turning the line towards the typo costs a
-little on five rows and saves a lot on one.
+had RSS 600 around their own line. Turning the line towards the typo costs on
+five rows and saves more on one: around the old line the typo's residual is
+$37 - 370 = -333$ k€, squared 110,900; around the new line the five correct
+flats rise from 600 to 23,800 and the typo falls to 54,600, a total of 78,400
+instead of 111,500. A square makes the largest residual worth the most to
+reduce.
+
+The question at the end leads to the next two slides: absolute error belongs
+to the Laplace noise model, and with it the slope moves only from 2.88 to 2.83.
 
 In the language of the previous module: under Gaussian noise with
 $\sigma \approx 11$ k€ a residual of 234 k€ is over 20 standard deviations,
@@ -2112,7 +2541,7 @@ Derivation: with i.i.d. Laplace noise, the log-likelihood is
 $\sum\_i \log\big(\tfrac{1}{2b} e^{-\lvert r\_i\rvert / b}\big) = -n\log 2b - \tfrac{1}{b}\sum\_i \lvert r\_i\rvert$;
 the first term does not depend on $\mathbf{w}$, so the maximum-likelihood
 weights minimise the sum of absolute residuals, least absolute deviations
-(LAD). This is the same argument as "The Derivation" for the Gaussian, which
+(LAD). This is the same argument as "Maximum Likelihood for the Weights" for the Gaussian, which
 gave RSS.
 
 Mean and median: the constant minimising $\sum\_i (y\_i - c)^2$ is the mean, the
@@ -2131,52 +2560,149 @@ two noise models.
 
 --
 
-## A Prior on the Weights Gives a Penalty
+## A Prior on the Weights: the MAP Estimate
 
-The MAP estimate of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>: maximise
-log-likelihood **plus** log-prior. With Gaussian noise,
+
+<div class="q">
+
+Gaussian noise: the likelihood's peak is least squares. What changes with a
+**prior** on $\mathbf{w}$ and the **posterior's** peak?
+
+</div>
+
+
+
+<div class="grid-3-2 fragment">
+
+
+<div class="column">
+
+<span class="eyebrow">In general</span>
+
+**MAP:** the peak of $p(\mathbf{w} \mid D) \propto p(D \mid \mathbf{w})\\,p(\mathbf{w})$,
+$\ \hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\max\_{\mathbf{w}} \big[\log p(D \mid \mathbf{w}) + \log p(\mathbf{w})\big]$.
+
+**Prior:** small weights, each $w\_j \sim \mathcal{N}(0, \tau^2)$. With Gaussian noise:
 
 $$
 \hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\min\_{\mathbf{w}}\\;
-\underbrace{\frac{1}{2\sigma^2}\\,\mathrm{RSS}(\mathbf{w})}\_{-\log\text{ likelihood}}
-\\;\underbrace{-\\;\log p(\mathbf{w})}\_{\text{penalty}}
+\underbrace{\frac{1}{2\sigma^2}\sum\_{i=1}^{n}\big(\eqb{y\_i} - \mathbf{w}^{\top}\eqb{\mathbf{x}\_i}\big)^2}\_{\substack{\text{RSS: data } \eqb{(\mathbf{x}\_i, y\_i)} \text{ and } \mathbf{w}\\\ \text{noise model, unchanged}}} +
+\underbrace{\eqc{\frac{\lVert\mathbf{w}\rVert^2}{2\tau^2}}}\_{\substack{\eqc{\mathbf{w} \text{ only, no data}}\\\ \text{prior, new}}}
 $$
 
-| prior on each weight $w\_j$ | $-\log p(w\_j)$ | penalised fit |
-|---|---|---|
-| Gaussian $\mathcal{N}(0, \tau^2)$ | $w\_j^2 / 2\tau^2$ | **ridge**: $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert^2$, $\ \lambda = \sigma^2/\tau^2$ |
-| Laplace $(0, s)$ | $\lvert w\_j\rvert / s$ | **lasso**: $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert\_1$, $\ \lambda = 2\sigma^2/s$ |
+</div>
 
 
-<div class="c-note">
+<div class="c-example">
 
-The same two densities as for the noise — now on the weights. A **penalty is
-a negative log-prior**; the penalised fit is the posterior's peak.
+<span class="eyebrow">The five flats, the slope</span>
+
+Prior: slope $\sim \mathcal{N}(0, 1^2)$ k€/m²; noise $\sigma^2 = 120$
+
+$\lambda = \sigma^2 / \tau^2 = 120$
+
+slope $= \dfrac{12{,}000}{4{,}000 + 120} = 2.91$ (least squares: 3)
+
+</div>
+
+
+</div>
+
+
+
+<div class="fragment c-insight">
+
+The noise model still fixes the loss; the prior **adds a term** pulling $\mathbf{w}$ towards 0.
 
 </div>
 
 
 Notes:
-Derivation: $\log p(\mathbf{w} \mid D) = \log p(D \mid \mathbf{w}) + \log p(\mathbf{w}) - \log p(D)$.
-With Gaussian noise, $-\log p(D \mid \mathbf{w}) = \mathrm{RSS}/2\sigma^2 + \text{const}$.
-With independent $\mathcal{N}(0, \tau^2)$ priors,
-$-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert^2/2\tau^2 + \text{const}$;
-multiplying the objective by $2\sigma^2$ gives
-$\mathrm{RSS} + (\sigma^2/\tau^2)\lVert\mathbf{w}\rVert^2$. With independent
-Laplace$(0, s)$ priors, $-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert\_1/s + \text{const}$,
-giving $\mathrm{RSS} + (2\sigma^2/s)\lVert\mathbf{w}\rVert\_1$.
+The two terms differ in what they depend on: the RSS on the data
+$(\mathbf{x}\_i, y\_i)$ and on $\mathbf{w}$, the prior term on $\mathbf{w}$
+alone. More rows add terms to the sum while the penalty stays fixed, so the
+data increasingly outweigh the prior and the MAP estimate approaches least
+squares.
 
-Reading $\lambda$: a narrow prior (small $\tau$) means a strong belief that
-weights are small and a large $\lambda$; a flat prior ($\tau \to \infty$)
-gives $\lambda = 0$ and MAP = MLE, as in Lecture 03. The intercept is usually
-left unpenalised, and attributes are standardised first, because a prior
-"weights are small" depends on the units: in € instead of k€ every weight is a
-thousand times larger. In neural networks the ridge penalty is called weight
-decay.
+Derivation: $\log p(\mathbf{w} \mid D) = \log p(D \mid \mathbf{w}) + \log p(\mathbf{w}) - \log p(D)$;
+the last term does not depend on $\mathbf{w}$. With Gaussian noise,
+$-\log p(D \mid \mathbf{w}) = \mathrm{RSS}/2\sigma^2 + \text{const}$; with
+independent $\mathcal{N}(0, \tau^2)$ priors,
+$-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert^2/2\tau^2 + \text{const}$.
+Multiplying by $2\sigma^2$ gives $\mathrm{RSS} + (\sigma^2/\tau^2)\lVert\mathbf{w}\rVert^2$.
+This is the peak of Lecture 03 for a Beta prior on a share, now with a normal
+prior on the weights.
+
+Example: the floor areas are centred and the intercept is not penalised (it
+becomes $\overline{y} - \text{slope}\cdot\overline{x}$). Minimising
+$\sum\_i (y\_i - \overline{y} - b(x\_i - \overline{x}))^2 + \lambda b^2$ gives
+$b = S\_{xy}/(S\_{xx} + \lambda)$ with $S\_{xy} = 12{,}000$ and $S\_{xx} = 4{,}000$
+from module 1, and $\sigma^2 = 120$ is $\hat\sigma^2\_{\mathrm{ML}}$. A prior
+standard deviation of 1 k€/m² says slopes beyond $\pm 2$ k€/m² are unlikely;
+the five flats still move the slope to 2.91. With $\tau = 0.5$,
+$\lambda = 480$ and the slope is 2.68. The data term grows with $n$
+($S\_{xx}$ is a sum over rows), the prior term does not, so with many flats the
+MAP estimate approaches least squares.
+
+--
+
+## Penalties Are Priors: Regularisation
+
+$\text{loss} + \lambda \cdot \text{penalty}$, $\ \lambda = $ noise variance / prior variance:
+
+| prior on each weight $w\_j$ | $-\log p(w\_j)$ | regularised fit |
+|---|---|---|
+| Gaussian $\mathcal{N}(0, \tau^2)$ | $w\_j^2 / 2\tau^2$ | **ridge**: $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert^2$, $\ \lambda = \sigma^2/\tau^2$ |
+| Laplace $(0, s)$ | $\lvert w\_j\rvert / s$ | **lasso**: $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert\_1$, $\ \lambda = 2\sigma^2/s$ |
+
+
+<div class="c-definition">
+
+**Regularisation** adds a penalty on the weights to the training loss: large
+weights cost, the fit wiggles less, and the capacity of the model drops.
+Probabilistically, the penalty is a **negative log-prior** and the regularised
+fit is the posterior's peak (MAP).
+
+</div>
+
+
+
+<div class="c-note">
+
+Narrow prior (small $\tau$): large $\lambda$, strong shrinkage. Flat prior
+($\tau \to \infty$): $\lambda = 0$, least squares, the MLE. The same two densities
+as for the noise, now on the weights.
+
+</div>
+
+
+Notes:
+With independent Laplace$(0, s)$ priors,
+$-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert\_1/s + \text{const}$, and
+multiplying by $2\sigma^2$ gives $\mathrm{RSS} + (2\sigma^2/s)\lVert\mathbf{w}\rVert\_1$.
+
+Regularisation is the classical name: a term added to the training loss to
+control overfitting, chosen by validation rather than derived. The
+probabilistic reading supplies what it means: $\lambda$ sets how strongly a
+prior belief in small weights counts against the data, and the capacity dial
+of module 1 (the polynomial degree) gets a continuous counterpart, since a
+degree-9 polynomial with a ridge penalty cannot use its full flexibility. The
+intercept is usually left unpenalised, and attributes are standardised first,
+because a prior "weights are small" depends on the units: in € instead of k€
+every weight is a thousand times larger. In neural networks the ridge penalty
+is called weight decay.
 
 --
 
 ## What Each Penalty Does
+
+
+<div class="q">
+
+Across: an attribute's least-squares weight $\hat{w}$. Up: its weight after the penalty. Where does each penalty move it?
+
+</div>
+
 
 
 <div class="grid-figure">
@@ -2192,12 +2718,11 @@ decay.
 
 <div class="column middle">
 
-**Ridge** — always solvable:
-$$\hat{\mathbf{w}} = (\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^{\top}\mathbf{y}$$
-shrinks every weight, sets none to 0.
+**Ridge:** a flatter line, $\hat{w}/(1 + \lambda)$: every weight shrinks,
+none to 0.
 
-**Lasso** — no closed form; sets small weights **exactly to 0**: it selects
-attributes.
+**Lasso:** 0 while $\lvert\hat{w}\rvert \le \lambda/2$, then shifted:
+small weights **exactly 0**.
 
 </div>
 
@@ -2206,6 +2731,12 @@ attributes.
 
 
 Notes:
+Ridge in matrix form is always solvable,
+$\hat{\mathbf{w}} = (\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^{\top}\mathbf{y}$;
+the lasso has no closed form and is fitted iteratively (coordinate descent).
+Setting weights exactly to 0 makes the lasso select attributes.
+The dashed diagonal is the fit without a penalty.
+
 The figure shows one standardised attribute, where both problems can be
 solved by hand. Minimising $(w - \hat{w})^2 + \lambda w^2$ gives
 $w = \hat{w}/(1 + \lambda)$: a constant factor, never exactly 0. Minimising
@@ -2305,12 +2836,12 @@ changing a binary feature from no to yes. Also distinguish an intercept-only
 base-rate fit from the intercept when all modelled flags are zero, and label
 the 0.5 boundary as an equal-cost illustration; decision costs belong to L06.
 -->
+<!-- .slide: class="smaller" -->
 ## Why Not Regress on 0/1?
 
 Code fraud as $y = 1$, legitimate as $y = 0$, and fit the line of probabilistic linear regression.
 
-
-<div class="fragment">
+<div class="viz viz-xl" data-viz="ml/linear-probability" data-steps="1"></div>
 
 
 <div class="grid-2">
@@ -2318,27 +2849,25 @@ Code fraud as $y = 1$, legitimate as $y = 0$, and fit the line of probabilistic 
 
 <div class="card bad">
 
-### Squared error punishes being right
-A transaction far on the correct side has a large residual, so least squares
-drags the boundary towards cases it already classifies correctly.
+**Not a probability:** $\hat{y} = -0.17$ at 1 k€, $1.17$ at 9 k€; the
+Gaussian puts mass on every real $y$, for a label that is 0 or 1.
 
 </div>
 
 
-<div class="card bad">
+<div class="card bad fragment">
 
-### The output is not a probability
-$\mathbf{w}^{\top}\mathbf{x}$ can be $17$ or $-40$. The Gaussian of
-the regression model puts mass on every real $y$ — for a label that is 0 or 1.
-
-</div>
-
+**Squared error punishes being right:** the 30 k€ fraud is classified correctly,
+yet its residual $-3.7$ flattens the line, and the 6 k€ fraud is missed.
 
 </div>
 
 
+</div>
 
-<div class="c-important">
+
+
+<div class="c-important fragment">
 
 Keep the linear score, change what it models: the **log-odds**, and a noise
 model that produces 0s and 1s.
@@ -2346,10 +2875,18 @@ model that produces 0s and 1s.
 </div>
 
 
-</div>
-
-
 Notes:
+The example (viz ml/linear-probability): eight transactions, legitimate at
+1, 2, 3, 4 k€ and fraud at 6, 7, 8, 9 k€. Least squares on the 0/1 labels
+gives $\hat{y} = -0.33 + 0.167\\,x$, boundary $\hat{y} = 0.5$ at 5 k€, which
+separates the two classes. Adding a fraud of 30 k€, which that line already
+classifies correctly ($\hat{y} = 4.67$), gives a residual of $1 - 4.67 = -3.7$,
+squared 13.4, far more than all other rows together (RSS 0.33). The refit
+$\hat{y} = 0.29 + 0.034\\,x$ moves the boundary to 6.16 k€; the 6 k€ fraud
+falls to $\hat{y} = 0.49$ and is classified legitimate. Logistic regression
+on the same nine rows keeps a boundary between 4 and 6 k€: a point far on the
+correct side has a predicted probability near 1 and almost no loss.
+
 Least squares on 0/1 labels (the linear probability model) fails for two
 reasons. The loss: a fraud with score 3 has residual $-2$ and squared error 4,
 although it is classified correctly; minimising RSS reduces such residuals, so
@@ -2394,17 +2931,13 @@ Bayes uses (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-b
 
 --
 
-## Where Does Cross-Entropy Come From?
-
-$$
-L(\mathbf{w}) = -\sum\_{i=1}^{n} \Big[ y\_i \ln h\_i + (1-y\_i)\ln(1-h\_i) \Big],
-\qquad h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)
-$$
+<!-- .slide: class="smaller" -->
+## Bernoulli Noise Gives Cross-Entropy
 
 
 <div class="q">
 
-You have minimised this loss many times. Which noise model does it state?
+The label is 0 or 1. Which noise model produces it, and which loss follows?
 
 </div>
 
@@ -2412,26 +2945,57 @@ You have minimised this loss many times. Which noise model does it state?
 
 <div class="fragment">
 
-Given $\mathbf{x}$, the label is a **Bernoulli** draw with bias $h$:
-$P(y\_i \mid \mathbf{x}\_i, \mathbf{w}) = h\_i^{y\_i}(1-h\_i)^{1-y\_i}$. With i.i.d. rows,
+**Noise model:** given $\mathbf{x}$, the label is a **Bernoulli** draw, a coin
+with bias $h = \sigma(\mathbf{w}^{\top}\mathbf{x})$:
+$P(y \mid \mathbf{x}, \mathbf{w}) = h$ for $y = 1$ and $1 - h$ for $y = 0$, in one
+formula $h^{y}(1 - h)^{1 - y}$.
+
+**Loss:** the negative log-likelihood of i.i.d. rows, as for Gaussian and Laplace noise:
 
 $$
-\ell(\mathbf{w}) = \sum\_{i=1}^{n} \Big[ y\_i \ln h\_i + (1-y\_i)\ln(1-h\_i) \Big] = -L(\mathbf{w})
+L(\mathbf{w}) = -\sum\_{i=1}^{n} \ln P(y\_i \mid \mathbf{x}\_i, \mathbf{w})
+= -\sum\_{i=1}^{n} \Big[ y\_i \ln h\_i + (1-y\_i)\ln(1-h\_i) \Big],
+\qquad h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)
 $$
 
-
-<div class="c-important">
-
-Cross-entropy **is** the Bernoulli negative log-likelihood — <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>'s coin,
-biased by $\mathbf{x}$. How $\mathbf{x}$ arises is never said.
+the **cross-entropy**.
 
 </div>
 
+
+
+<div class="fragment">
+
+| probability the model gives the true label | 0.99 | 0.5 | 0.01 |
+|---|---|---|---|
+| cost of the row, $-\ln$ of it | 0.01 | 0.69 | 4.6 |
+
+</div>
+
+
+
+<div class="c-important fragment">
+
+A row costs $-\ln$ of the probability given to its label: right and sure costs
+almost nothing, so the 30 k€ fraud no longer pulls; sure and wrong costs a lot.
 
 </div>
 
 
 Notes:
+Why the slide derives the loss instead of assuming it: cross-entropy is the
+standard loss of classifiers and neural networks, but it is usually
+introduced as a formula. Here it follows from the same recipe as RSS and the
+absolute error: choose a noise model, take the negative log-likelihood.
+
+The table: $-\ln 0.99 = 0.010$, $-\ln 0.5 = 0.693$, $-\ln 0.01 = 4.61$; the
+cost grows without bound as the probability of the true label approaches 0.
+Squared error on 0/1 labels is bounded by 1 per row for scores in $[0, 1]$
+and, for the line, charges rows on the correct side; cross-entropy charges a
+correct and confident row almost nothing. The 30 k€ fraud of "Why Not Regress
+on 0/1?" has $h \approx 1$ under any fit with a positive slope, so its cost
+and its pull vanish.
+
 Answer: a Bernoulli noise model. Given $\mathbf{x}\_i$, the label is a draw
 $y\_i \sim \mathrm{Bernoulli}(h\_i)$ with $h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$;
 $h\_i^{y\_i}(1 - h\_i)^{1 - y\_i}$ is a compact way of writing $h\_i$ for $y\_i = 1$
@@ -2474,8 +3038,8 @@ form, so iterate.
 
 <div class="c-example">
 
-A fraud scored $0.01$ costs $-\ln 0.01 \approx 4.6$, scored $0.99$ only
-$0.01$: confident mistakes dominate.
+The 30 k€ fraud: $h \approx 1$, so its pull $(y - h)\\,\mathbf{x} \approx \mathbf{0}$.
+Under squared error its residual was $-3.7$.
 
 </div>
 
@@ -3091,6 +3655,187 @@ graph with one arrow from the class to each attribute and none between the
 attributes. The outlooks of the previous slide — keeping the spread
 (<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>) and losses that are not likelihoods
 (<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>) — come later.
+
+
+---
+
+<!-- .slide: class="module-slide" -->
+
+# Appendix
+
+--
+
+<!-- .slide: id="sigma-biased-low" -->
+## Why $\hat\sigma^2\_{\mathrm{ML}}$ Is Biased Low
+
+
+<div class="q">
+
+$\hat\sigma^2\_{\mathrm{ML}} = \mathrm{RSS}/n$ is the mean squared residual. Why is it too small on average?
+
+</div>
+
+
+
+<div class="grid-3-2">
+
+
+<div class="column">
+
+$\sigma^2$ is the spread around the **true** line: the mean of the squared
+errors $\varepsilon\_i^2$, which we never observe.
+
+
+<div class="fragment">
+
+$\hat{\mathbf{w}}$ minimises RSS over **all** lines, the true one included:
+
+$$
+\mathrm{RSS}(\hat{\mathbf{w}}) \le \mathrm{RSS}(\mathbf{w}) = \sum\_{i=1}^{n} \varepsilon\_i^2
+$$
+
+The fitted line follows part of the noise of *these* prices: a price with
+large noise pulls the line towards itself and shrinks its own residual.
+
+</div>
+
+
+
+<div class="fragment">
+
+**More flats:** each pulls less, and the gap shrinks.
+
+</div>
+
+
+</div>
+
+
+<div class="c-example fragment">
+
+<span class="eyebrow">The five flats</span>
+
+Fitted line $40 + 3x$: RSS $= 600$
+
+Had the true line been $50 + 2.9x$: errors $4, -24, 8, 0, 2$, $\ \sum\_i \varepsilon\_i^2 = 660$
+
+Every line other than $40 + 3x$ has RSS above 600.
+
+</div>
+
+
+</div>
+
+
+[Back to the noise variance](#/noise-variance)
+
+Notes:
+The inequality is strict with probability 1: equality requires
+$\hat{\mathbf{w}} = \mathbf{w}$ exactly. Taking expectations,
+$\mathbb{E}[\mathrm{RSS}(\hat{\mathbf{w}})] < \mathbb{E}\big[\sum\_i \varepsilon\_i^2\big] = n\sigma^2$,
+so $\mathbb{E}[\hat\sigma^2\_{\mathrm{ML}}] < \sigma^2$. The next slide gives the
+size of the gap: $\mathbb{E}[\mathrm{RSS}] = (n - p - 1)\\,\sigma^2$, a relative
+bias of $(p + 1)/n$ (40% for the five flats, 10% for $n = 20$). The pull of a
+single row is its leverage $h\_{ii}$; the leverages sum to $p + 1$, so the
+average pull per row is $(p + 1)/n$, which falls as $n$ grows.
+
+Example check: $50 + 2.9x$ predicts $166, 224, 282, 340, 398$ at
+$40, \dots, 120$ m², residuals $4, -24, 8, 0, 2$, squares
+$16 + 576 + 64 + 0 + 4 = 660$.
+
+--
+
+## The Bias of $\hat\sigma^2\_{\mathrm{ML}}$: Degrees of Freedom
+
+$\mathrm{RSS}(\hat{\mathbf{w}}) \le \sum\_i \varepsilon\_i^2$. How much smaller is it on average?
+
+
+<div class="grid-3-2">
+
+
+<div class="column">
+
+<span class="eyebrow">In general</span>
+
+The residuals satisfy the normal equations $\mathbf{X}^{\top}\mathbf{r} = \mathbf{0}$:
+$p + 1$ linear constraints, one per weight. Of the $n$ residuals only
+$n - p - 1$ can vary freely, the **residual degrees of freedom**.
+
+
+<div class="fragment c-definition">
+
+$\mathbb{E}[\mathrm{RSS}] = (n - p - 1)\\,\sigma^2$, so
+$\ \mathbb{E}[\hat\sigma^2\_{\mathrm{ML}}] = \frac{n - p - 1}{n}\\,\sigma^2$.<br>
+Unbiased: $\hat\sigma^2 = \mathrm{RSS} / (n - p - 1)$.
+
+</div>
+
+
+The sample variance divides by $n - 1$ for the same reason: the mean is
+fitted to the same data ($p = 0$).
+
+</div>
+
+
+<div class="c-example fragment">
+
+<span class="eyebrow">The five flats</span>
+
+Residuals $+10, -20, +10, 0, 0$:
+
+$\sum\_i r\_i = 0$, $\ \sum\_i r\_i x\_i = 0$
+
+Any 3 residuals determine the other 2: $5 - 2 = 3$ degrees of freedom.
+
+$\hat\sigma^2 = 600 / 3 = 200$, $\ \hat\sigma \approx 14.1$ k€ (ML: 11.0 k€)
+
+</div>
+
+
+</div>
+
+
+Notes:
+Derivation of $\mathbb{E}[\mathrm{RSS}] = (n - p - 1)\sigma^2$ with the hat matrix
+$\mathbf{H} = \mathbf{X}(\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}$,
+which maps $\mathbf{y}$ to the fitted values $\mathbf{X}\hat{\mathbf{w}} = \mathbf{H}\mathbf{y}$:
+(1) $\mathbf{r} = (\mathbf{I} - \mathbf{H})\mathbf{y} = (\mathbf{I} - \mathbf{H})(\mathbf{X}\mathbf{w} + \boldsymbol{\varepsilon}) = (\mathbf{I} - \mathbf{H})\boldsymbol{\varepsilon}$,
+since $\mathbf{H}\mathbf{X} = \mathbf{X}$;
+(2) $\mathrm{RSS} = \mathbf{r}^{\top}\mathbf{r} = \boldsymbol{\varepsilon}^{\top}(\mathbf{I} - \mathbf{H})\boldsymbol{\varepsilon}$,
+since $(\mathbf{I} - \mathbf{H})^{\top}(\mathbf{I} - \mathbf{H}) = \mathbf{I} - \mathbf{H}$;
+(3) $\mathbb{E}[\mathrm{RSS}] = \sum\_{i,j} (\mathbf{I} - \mathbf{H})\_{ij}\\,\mathbb{E}[\varepsilon\_i\varepsilon\_j] = \sigma^2\\,\mathrm{tr}(\mathbf{I} - \mathbf{H})$,
+since $\mathbb{E}[\varepsilon\_i\varepsilon\_j] = \sigma^2$ for $i = j$ and 0 otherwise;
+(4) $\mathrm{tr}(\mathbf{I} - \mathbf{H}) = n - \mathrm{tr}\big((\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{X}\big) = n - p - 1$.
+
+Geometrically (Orthogonal Residuals, Geometrically, module 1): the residual
+vector is orthogonal to the column space, so it lies in a subspace of
+dimension $n - p - 1$. The noise vector has components in all $n$ directions,
+$\sigma^2$ on average in each; the fit absorbs the $p + 1$ components that lie
+in the column space, and RSS keeps the remaining $n - p - 1$.
+
+$\mathrm{tr}$ is the trace, the sum of the diagonal entries; $\mathrm{tr}(\mathbf{A}\mathbf{B}) = \mathrm{tr}(\mathbf{B}\mathbf{A})$
+gives the last line. $\mathbf{H}$ is the orthogonal projection onto the column
+space of $\mathbf{X}$ (it is symmetric and $\mathbf{H}^2 = \mathbf{H}$, hence the
+second line); $\mathbf{I} - \mathbf{H}$ projects onto its orthogonal
+complement, of dimension $n - p - 1$. The residual vector lives in that
+complement: the fit removes the $p + 1$ components of the noise that lie in the
+column space, and RSS keeps only the other $n - p - 1$. The third line uses
+only $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \sigma^2\mathbf{I}$, not normality.
+
+The constraints are the normal equations $\mathbf{X}^{\top}\mathbf{r} = \mathbf{0}$,
+one per weight. For the five flats: $10 - 20 + 10 + 0 + 0 = 0$ and
+$400 - 1{,}200 + 800 + 0 + 0 = 0$. The diagonal of $\mathbf{H}$ (the leverages
+$1/n + (x\_i - \overline{x})^2 / \sum\_j (x\_j - \overline{x})^2$) is $0.6, 0.3,
+0.2, 0.3, 0.6$, summing to $2 = p + 1$.
+
+The case $p = 0$ (no attribute, $\mathbf{X}$ a column of ones) gives the
+sample variance with divisor $n - 1$ of
+<a href="/courses/probabilistic-machine-learning/lecture/l02-probability-and-statistics/">Lecture 02</a>. The relative bias $(p + 1)/n$
+is 40% for $n = 5$, $p = 1$, and 10% for $n = 20$. It always points the same way:
+taking the peak in $\sigma^2$ jointly with $\mathbf{w}$
+(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) makes the model look less noisy than the process that
+generated the data. The standard errors and the $t$-interval of "The Estimate Is a Random
+Variable" use the unbiased $\hat\sigma = 14.1$ k€.
 
 </textarea></section></div></div><script src="/reveal.js/dist/reveal.js"></script><script src="/reveal.js/dist/plugin/markdown.js"></script><script src="/reveal.js/dist/plugin/math.js"></script><script src="/reveal.js/dist/plugin/notes.js"></script><script src="/reveal.js/dist/plugin/highlight.js"></script><script src="/reveal.js/dist/plugin/search.js"></script><script src="/reveal.js/dist/plugin/zoom.js"></script><script src="/reveal.js-menu/menu.js"></script><script src="/vendor/toc-progress/plugin.js"></script><script>(function(){const enableTocProgress = true;
 const tocProgressConfig = {};
