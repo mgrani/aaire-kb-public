@@ -169,8 +169,9 @@ slope 2.91 for the flats) and Penalties Are Priors: Regularisation; What Each
 Penalty Does states the axes of the figure in its question.
 2026-12-13: MAP derivation step by step (two-line argmax, both Gaussian
 densities annotated, σ and τ in words), then Solving for the MAP Weights
-(objective restated, σ vs τ, (XᵀX + λI)⁻¹Xᵀy, one attribute S_xy/(S_xx + λ))
-and How Strongly the Prior Pulls (qualitative; flats numbers in the notes).
+(objective restated, σ vs τ, (XᵀX + λI)⁻¹Xᵀy, one attribute S_xy/(S_xx + λ);
+how strongly the prior pulls only in its notes — the slide and viz ml/prior-pull
+were dropped as unclear).
 Slope named w₁ throughout (was b, which is the Laplace scale); module 1 names
 S_xy, S_xx. Noise takeaway restated formally. Logistic: guiding question
 without L01; decision rule ŷ ≥ 0.5 and boundary on the 0/1 slide; Bernoulli
@@ -184,8 +185,7 @@ Regression to a Deep Network (viz ml/softmax-network: forward, loss + weight
 decay, backward, language model) and Perplexity. Modules Generative vs.
 Discriminative and Every Loss So Far (lecture-synthesis) removed; a final
 module Summary (parts/lecture-summary.md: one table, MLE vs. MAP /
-regularisers / shortcut 3; no mini-exercise). How Strongly the Prior Pulls: viz
-ml/prior-pull. An information-theory module (entropy, codes) was tried and
+regularisers / shortcut 3; no mini-exercise). An information-theory module (entropy, codes) was tried and
 dropped.
 -->
 
@@ -2367,7 +2367,7 @@ $$
 \mathbf{w} \leftarrow \mathbf{w} + \eta \sum\_{i=1}^{n} e\_i\\,\mathbf{x}\_i
 $$
 
-Each row pulls the line with its error $e\_i$: the LMS rule.
+Each row pulls the line with its error $e\_i$: the LMS (Least Mean Square) rule.
 
 </div>
 
@@ -2418,9 +2418,14 @@ constant force.
 
 --
 
+<!-- .slide: class="smaller" -->
 ## One Typo, a Different Line
 
-A sixth flat of 110 m² is entered as **37 k€** instead of 370k. Six rows, one wrong.
+A sixth flat of 110 m² is entered as **37 k€** instead of 370 k€. Six rows, one wrong.
+
+| floor area $x\_i$ (m²) | 40 | 60 | 80 | 100 | 120 | 110 |
+|---|---|---|---|---|---|---|
+| price $y\_i$ (k€) | <span class="yes">170</span> | <span class="yes">200</span> | <span class="yes">290</span> | <span class="yes">340</span> | <span class="yes">400</span> | **<span class="no">37 ✗</span>** |
 
 
 <div class="q">
@@ -2429,6 +2434,9 @@ How far does one wrong row move the least-squares line?
 
 </div>
 
+
+
+<div class="grid-2-3">
 
 
 <div class="fragment">
@@ -2441,12 +2449,14 @@ How far does one wrong row move the least-squares line?
 </div>
 
 
-
 <div class="fragment c-warning">
 
-The typo's residual is about $-234$ k€; its square, 54,600, is 90 times the
+The typo's residual is about $-234$ k€; its square, ~54k, is 90 times the
 RSS of the five correct flats around their own line. Squared error lets one
 row dominate.
+
+</div>
+
 
 </div>
 
@@ -2511,17 +2521,52 @@ improbable under both, but not absurd under the Laplace.
 
 --
 
+<!-- .slide: class="smaller" -->
+## Maximum Likelihood Under Laplace Noise
+
+The steps of "Maximum Likelihood for the Weights", with one change: the density of a row.
+
+$$
+\ell(\mathbf{w}) = \log p(y\_1, \dots, y\_n \mid \mathbf{X}, \mathbf{w})
+\underset{\text{independent rows}}{=} \sum\_{i=1}^{n} \log p(y\_i \mid \mathbf{x}\_i, \mathbf{w})
+$$
+
+Laplace rows, $p(y\_i \mid \mathbf{x}\_i, \mathbf{w}) = \frac{1}{2b}\\, e^{-\lvert y\_i - \mathbf{w}^{\top}\mathbf{x}\_i\rvert / b}$, inserted:
+
+$$
+\ell(\mathbf{w}) = \sum\_{i=1}^{n} \log \frac{1}{2b}
+\exp\left(-\frac{\eqe{\lvert y\_i - \mathbf{w}^{\top}\mathbf{x}\_i\rvert}}{b}\right)
+= \underbrace{-n\log 2b}\_{\text{no } \mathbf{w}} -
+\frac{1}{b} \underbrace{\eqe{\sum\_{i=1}^{n} \lvert y\_i - \mathbf{w}^{\top}\mathbf{x}\_i\rvert}}\_{\eqe{\text{sum of absolute residuals}}}
+$$
+
+
+<div class="c-important">
+
+$\hat{\mathbf{w}}\_{\mathrm{ML}} = \arg\min\_{\mathbf{w}} \sum\_{i} \lvert y\_i - \mathbf{w}^{\top}\mathbf{x}\_i\rvert$:
+maximising the Laplace log-likelihood **is** minimising the absolute error
+(least absolute deviations, LAD).
+
+</div>
+
+
+Notes:
+The same argument as for the Gaussian, which gave RSS. Independence turns the
+joint density into a product and its logarithm into a sum over rows. The
+logarithm undoes the exponential of the Laplace density, leaving the absolute
+residual divided by $b$. The first term does not depend on $\mathbf{w}$ and
+$1/b > 0$, so for every fixed $b$ the arg max of $\ell$ is the arg min of the
+sum of absolute residuals; $b$ does not affect $\hat{\mathbf{w}}$ and is
+estimated afterwards (the mean absolute residual). Where the Gaussian exponent
+is quadratic in the residual, the Laplace exponent is linear: that is the
+whole difference between the two losses.
+
+--
+
+<!-- .slide: class="smaller" -->
 ## Laplace Noise Gives Absolute Error
 
-<span class="eyebrow">In general</span>
-
-Replace the Gaussian by the Laplace; the same steps give
-
-$$
--\log p(D \mid \mathbf{w}) = \frac{1}{b}\sum\_{i=1}^{n} \big\lvert y\_i - \mathbf{w}^{\top}\mathbf{x}\_i \big\rvert + n \log 2b
-\quad\Longrightarrow\quad
-\hat{\mathbf{w}}\_{\mathrm{ML}} = \arg\min\_{\mathbf{w}} \sum\_i \lvert r\_i \rvert
-$$
+Gaussian and Laplace noise side by side:
 
 
 <div class="grid-3-2">
@@ -2556,20 +2601,13 @@ absolute error $2.88 \to 2.83$
 
 <div class="c-insight">
 
-The pull of one residual is the loss's slope: growing with the residual for
-squares, a constant $\pm 1/b$ for absolute error — so a typo pulls far less.
+Each row pulls on the line with the slope of its loss, $\partial \ell / \partial r\_i$: $2r\_i$ for
+squared error, so the typo pulls 20 times as hard as a correct flat; $\pm 1$ for absolute error, as hard as any other row.
 
 </div>
 
 
 Notes:
-Derivation: with i.i.d. Laplace noise, the log-likelihood is
-$\sum\_i \log\big(\tfrac{1}{2b} e^{-\lvert r\_i\rvert / b}\big) = -n\log 2b - \tfrac{1}{b}\sum\_i \lvert r\_i\rvert$;
-the first term does not depend on $\mathbf{w}$, so the maximum-likelihood
-weights minimise the sum of absolute residuals, least absolute deviations
-(LAD). This is the same argument as "Maximum Likelihood for the Weights" for the Gaussian, which
-gave RSS.
-
 Mean and median: the constant minimising $\sum\_i (y\_i - c)^2$ is the mean, the
 one minimising $\sum\_i \lvert y\_i - c\rvert$ the median. The fitted lines
 inherit this: least squares estimates $\mathbb{E}[y \mid \mathbf{x}]$, LAD the
@@ -2584,6 +2622,15 @@ no plain gradient there; LAD is solved as a linear program or iteratively
 quadratic for small and linear for large residuals, a compromise between the
 two noise models.
 
+Why the derivative is the pull: at the fitted line the gradient of the loss is
+zero, $\sum\_i \frac{\partial \ell}{\partial r\_i}\\,\mathbf{x}\_i = \mathbf{0}$ — the
+rows' pulls balance. For squares the pull of row $i$ is $2r\_i$, so one row with
+a huge residual outweighs many with small ones, and the line turns towards it
+until the balance is restored. For absolute error every row pulls with $\pm 1$
+(Laplace: $\pm 1/b$), only its side of the line counts, so the typo is one vote
+among six. The factor 20: $234 / 11 \approx 21$, with 11 k€ the typical
+residual of a correct flat (RMSE of the five-flat fit).
+
 --
 
 <!-- .slide: class="smaller" -->
@@ -2592,7 +2639,7 @@ two noise models.
 
 <div class="q">
 
-Least squares is the peak of the likelihood. Where is the peak of the **posterior**?
+Least squares is the likelihood peak under Gaussian noise. Where is the **posterior** peak?
 
 </div>
 
@@ -2761,77 +2808,16 @@ $-2S\_{xy} + 2w\_1 S\_{xx} + 2\lambda w\_1$ is zero at $S\_{xy}/(S\_{xx} + \lamb
 $\mathbf{X}^{\top}\mathbf{X}$ is then the single number $\sum\_i \tilde{x}\_i^2 = S\_{xx}$
 and $\mathbf{X}^{\top}\mathbf{y}$ is $\sum\_i \tilde{x}\_i\tilde{y}\_i = S\_{xy}$.
 
---
-
-<!-- .slide: class="smaller" -->
-## How Strongly the Prior Pulls
-
-
-<div class="q">
-
-$\hat{w}\_{1,\mathrm{MAP}} = S\_{xy}/(S\_{xx} + \lambda)$. When does the prior move the slope far from least squares, and when hardly at all?
-
-</div>
-
-
-
-<div class="grid-3-2">
-
-
-<div class="column">
-
-<div class="viz viz-full" data-viz="ml/prior-pull" data-steps="4"></div>
-
-</div>
-
-
-<div class="column small">
-
-**A narrower prior.** A smaller $\tau$ means a stronger belief that the slope
-is near 0. Then $\lambda = \sigma^2/\tau^2$ is larger, the denominator
-$S\_{xx} + \lambda$ grows, and the slope shrinks towards 0.
-
-**Noisier data.** A larger $\sigma$ means the prices say less about the
-slope. Again $\lambda$ is larger, and the prior counts for more.
-
-**More data.** $S\_{xx}$ and $S\_{xy}$ are sums over the rows and grow with
-every row; $\lambda$ does not. The slope approaches least squares.
-
-</div>
-
-
-</div>
-
-
-
-<div class="fragment c-insight">
-
-The prior acts like a fixed amount $\lambda$ added to $S\_{xx}$: it pulls strongly
-when the data are few or noisy, and hardly when they are many.
-
-</div>
-
-
-Notes:
-All three statements read off $S\_{xy}/(S\_{xx} + \lambda)$ with
-$\lambda = \sigma^2/\tau^2$. Since $S\_{xy} = \hat{w}\_{1,\mathrm{LS}}\\,S\_{xx}$,
-the MAP slope is the least-squares slope times $S\_{xx}/(S\_{xx} + \lambda)$;
-the figure plots this share for a standardised attribute, where $S\_{xx}$
-grows by 1 per row. Each curve passes ½ at $n = \lambda$: the prior weighs
-as much as $\lambda$ rows. The prior's term $\lambda w\_1^2$ is a single term
-in the objective, the data's $\sum\_i (\ldots)^2$ has one term per row, so the
-data outweigh a fixed prior as $n$ grows. The noise variance itself does not
-shrink with more rows: $\hat\sigma^2 = \mathrm{RSS}/n$ estimates a property of
-the data, not of the sample size.
-
-The same behaviour appeared with the Beta prior of Lecture 03: a prior worth a
-few virtual observations is overwhelmed by many real ones. Here $\lambda$
-plays that role, measured in the unit of $S\_{xx}$.
-
-For the five flats ($S\_{xy} = 12{,}000$, $S\_{xx} = 4{,}000$,
-$\hat\sigma^2 = 120$): $\tau = 1$ k€/m² gives $\lambda = 120$ and slope 2.91;
-$\tau = 0.5$ gives 2.68; $\tau = 0.25$ gives 2.03; ten copies of each flat
-with $\tau = 1$ give 2.99. Least squares: 3.
+How strongly the prior pulls, read off $S\_{xy}/(S\_{xx} + \lambda)$: a narrower
+prior (smaller $\tau$) or noisier data (larger $\sigma$) make $\lambda$
+larger and shrink the slope towards 0; more rows make $S\_{xx}$ and $S\_{xy}$
+larger while $\lambda$ stays fixed, so the slope approaches least squares.
+The prior acts like a fixed amount added to $S\_{xx}$ — strong when the data
+are few or noisy, negligible when they are many, as the Beta prior of
+Lecture 03. For the five flats ($S\_{xy} = 12{,}000$, $S\_{xx} = 4{,}000$,
+$\hat\sigma^2 = 120$): $\tau = 1$ k€/m² gives $\lambda = 120$ and slope
+2.91; $\tau = 0.5$ gives 2.68; $\tau = 0.25$ gives 2.03; ten copies of each
+flat with $\tau = 1$ give 2.99. Least squares: 3.
 
 --
 
@@ -2848,7 +2834,7 @@ $\text{loss} + \lambda \cdot \text{penalty}$, $\ \lambda = $ noise variance / pr
 <div class="c-definition">
 
 **Regularisation** adds a penalty on the weights to the training loss: large
-weights cost, the fit wiggles less, and the capacity of the model drops.
+weights are penalised, so the fitted function is smoother and the capacity lower.
 Probabilistically, the penalty is a **negative log-prior** and the regularised
 fit is the posterior's peak (MAP).
 
@@ -2883,35 +2869,64 @@ is called weight decay.
 
 --
 
+<!-- .slide: class="smaller" -->
 ## What Each Penalty Does
 
 
 <div class="q">
 
-Across: an attribute's least-squares weight $\hat{w}$. Up: its weight after the penalty. Where does each penalty move it?
+Across: an attribute's least-squares weight $\hat{w}$. Up: its weight after the penalty.
 
 </div>
 
 
 
-<div class="grid-figure">
+<div class="grid-3-2">
 
 
 <div class="column">
 
-<div class="viz viz-lg" data-viz="ml/penalty-shrinkage" data-steps="2"
+<div class="viz viz-full" data-viz="ml/penalty-shrinkage" data-steps="2"
  data-params='{"lambda": 1}'></div>
 
 </div>
 
 
-<div class="column middle">
+<div class="column small">
 
-**Ridge:** a flatter line, $\hat{w}/(1 + \lambda)$: every weight shrinks,
-none to 0.
+**Ridge:** $\hat{w}/(1 + \lambda)$: every weight shrinks, none to 0.
 
-**Lasso:** 0 while $\lvert\hat{w}\rvert \le \lambda/2$, then shifted:
-small weights **exactly 0**.
+**Lasso:** 0 while $\lvert\hat{w}\rvert \le \lambda/2$, otherwise moved
+$\lambda/2$ towards 0. A weight of 0 removes its attribute: the lasso
+**selects attributes**.
+
+
+<div class="fragment">
+
+**Why exactly 0.** The slope of $f(w) = (w - \hat{w})^2 + \lambda\lvert w\rvert$:
+
+$$
+\begin{aligned}
+f'(w) &= 2(w - \hat{w}) + \lambda\\,\mathrm{sign}(w) && w \ne 0
+\\\ f'(0^{\pm}) &= -2\hat{w} \pm \lambda && \text{just right / left of 0}
+\end{aligned}
+$$
+
+The penalty's slope is $\pm\lambda$ however small $w$ is. If $f'(0^-) \le 0 \le f'(0^+)$,
+i.e. $\lvert\hat{w}\rvert \le \lambda/2$, $f$ falls into 0 and rises out of it: $w = 0$.
+Otherwise $f'(w) = 0$ at $w = \hat{w} - \tfrac{\lambda}{2}\mathrm{sign}(\hat{w})$.
+
+</div>
+
+
+
+<div class="fragment">
+
+**The threshold $\lambda/2$ is not a choice:** it follows from $f'$. Only $\lambda$ is chosen, through the prior
+($\lambda = 2\sigma^2/s$) or, in practice, by validation.
+
+</div>
+
 
 </div>
 
@@ -2943,7 +2958,7 @@ Adding $\lambda > 0$ to every eigenvalue makes the matrix invertible, which
 answers the open question of "When $\mathbf{X}^{\top}\mathbf{X}$ Cannot Be
 Inverted": among the valley of minimisers for floor area in m² and ft², ridge
 picks the one with the smallest weights. The penalty also tames the capacity
-dial: a degree-9 polynomial with a ridge penalty wiggles far less. Ridge is
+dial: a degree-9 polynomial with a ridge penalty oscillates far less between the data points. Ridge is
 biased — it shrinks — and for a suitable $\lambda$ has lower mean squared error
 than least squares, the best unbiased linear estimator of Gauss–Markov.
 
@@ -3284,7 +3299,7 @@ error $e\_i = y\_i - \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$, step $\eta \sum\_i
 
 <div class="fragment c-insight">
 
-Error × feature in both: the LMS rule, with the sigmoid in the prediction. A
+Error × feature in both: the LMS (Least Mean Square) rule, with the sigmoid in the prediction. A
 row pulls with its error, which is at most 1 in size.
 
 </div>
