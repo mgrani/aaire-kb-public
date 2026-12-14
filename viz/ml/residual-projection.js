@@ -1,7 +1,7 @@
 // Orthogonal residuals as geometry: the centred floor areas x − x̄ and the
 // centred prices y − ȳ of the five flats are vectors in ℝ⁵; they span a plane,
 // and the figure draws that plane exactly (equal scale on both axes). Every
-// line through the point of means predicts b(x − x̄), a point on the span of
+// line through the point of means predicts w₁(x − x̄), a point on the span of
 // x − x̄; the residual is the arrow from there to y − ȳ, and its squared length
 // is RSS(b). It is shortest, and perpendicular to x − x̄, at the least-squares
 // slope.
@@ -10,7 +10,7 @@
 //   start: slope of the first candidate in k€/m² (default 2)
 //   data:  [[m², k€], …] (default: the five flats of ml/rss-squares)
 //
-// Steps: 0 the two vectors and the span of x − x̄ · 1 a candidate b(x − x̄)
+// Steps: 0 the two vectors and the span of x − x̄ · 1 a candidate w₁(x − x̄)
 // and its residual · 2 the least-squares slope, the right angle and
 // Pythagoras. A slider moves b along the span.
 
@@ -60,11 +60,11 @@ export async function mount(el, { d3, params, steps, isPrint }) {
   const arrow = (g, col, name) => g.append('line').attr('stroke', col).attr('stroke-width', 3)
     .attr('marker-end', `url(#rp-${name}-${id})`)
 
-  // span of x − x̄: all predictions b(x − x̄) of lines through the point of means
+  // span of x − x̄: all predictions w₁(x − x̄) of lines through the point of means
   svg.append('line').attr('x1', X(u0)).attr('x2', X(u1)).attr('y1', Yp(0)).attr('y2', Yp(0))
     .attr('stroke', RULE).attr('stroke-width', 1.5).attr('stroke-dasharray', '6 4')
   svg.append('text').attr('x', X(u1)).attr('y', Yp(0) + 22).attr('text-anchor', 'end')
-    .attr('fill', RULE).attr('font-size', 14).text('all b(x − x̄)')
+    .attr('fill', RULE).attr('font-size', 14).text('all w₁(x − x̄)')
 
   const xa = arrow(svg, TEAL, 't').attr('x1', X(0)).attr('y1', Yp(0)).attr('x2', X(lx)).attr('y2', Yp(0))
   svg.append('text').attr('x', X(lx / 2)).attr('y', Yp(0) + 22).attr('text-anchor', 'middle')
@@ -108,14 +108,14 @@ export async function mount(el, { d3, params, steps, isPrint }) {
       return
     }
     const rss = rssAt(b)
-    caption.text(`b = ${b.toFixed(2)} k€/m² · ‖r‖² = RSS = ${fmt(rss)}` + (perp ? ' · r ⟂ x − x̄' : ''))
+    caption.text(`w₁ = ${b.toFixed(2)} k€/m² · ‖r‖² = RSS = ${fmt(rss)}` + (perp ? ' · r ⟂ x − x̄' : ''))
     caption2.text(perp
       ? `‖y − ȳ‖² = ‖ŷ − ȳ‖² + ‖r‖²: ${fmt(syy)} = ${fmt(syy - rss)} + ${fmt(rss)}`
       : 'r = (y − ȳ) − b·(x − x̄) is not at right angles to x − x̄')
   }
 
   const c = addControls(el, { isPrint }, [
-    { id: 'slope', label: 'slope b', type: 'range', min: 1.5, max: 4, step: 0.01, value: start,
+    { id: 'slope', label: 'slope w₁', type: 'range', min: 1.5, max: 4, step: 0.01, value: start,
       format: (v) => `${Number(v).toFixed(2)} k€/m²` },
   ], (_, v) => { shown = Math.max(shown, 1); draw(v.slope) })
 

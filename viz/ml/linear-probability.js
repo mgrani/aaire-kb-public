@@ -40,7 +40,7 @@ export async function mount(el, { d3, params, steps }) {
   const fmt = d3.format('.2f')
 
   const W = 720
-  const H = 320
+  const H = 400
   const M = { top: 44, right: 20, bottom: 52, left: 70 }
   const xDom = [0, far + 2]
   const x = d3.scaleLinear(xDom, [M.left, W - M.right])

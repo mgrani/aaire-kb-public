@@ -167,6 +167,26 @@ RSS rises to 23,800); A Prior on the Weights Gives a Penalty split into A Prior
 on the Weights: the MAP Estimate (question, MAP and prior on the slide, ridge
 slope 2.91 for the flats) and Penalties Are Priors: Regularisation; What Each
 Penalty Does states the axes of the figure in its question.
+2026-12-13: MAP derivation step by step (two-line argmax, both Gaussian
+densities annotated, σ and τ in words), then Solving for the MAP Weights
+(objective restated, σ vs τ, (XᵀX + λI)⁻¹Xᵀy, one attribute S_xy/(S_xx + λ))
+and How Strongly the Prior Pulls (qualitative; flats numbers in the notes).
+Slope named w₁ throughout (was b, which is the Laplace scale); module 1 names
+S_xy, S_xx. Noise takeaway restated formally. Logistic: guiding question
+without L01; decision rule ŷ ≥ 0.5 and boundary on the 0/1 slide; Bernoulli
+derivation formal; Gradient of the Loss Function; Cross-Entropy on the Nine
+Transactions (table, one step); runaway on the same data; Cross-Entropy as
+Code Length (entropy, cross-entropy, KL).
+2026-12-13 (later): Cross-Entropy on the Nine Transactions removed; When the
+Peak Runs Away reframed as overfitting (held-out loss in ml/logistic-runaway),
+followed by Ridge for Logistic Regression, K Classes (softmax), From Softmax
+Regression to a Deep Network (viz ml/softmax-network: forward, loss + weight
+decay, backward, language model) and Perplexity. Modules Generative vs.
+Discriminative and Every Loss So Far (lecture-synthesis) removed; a final
+module Summary (parts/lecture-summary.md: one table, MLE vs. MAP /
+regularisers / shortcut 3; no mini-exercise). How Strongly the Prior Pulls: viz
+ml/prior-pull. An information-theory module (entropy, codes) was tried and
+dropped.
 -->
 
 <!-- ASTRA recommendation — overall fit after L03:
@@ -202,9 +222,10 @@ Losses and Penalties puts other densities on the noise (Laplace: absolute
 error) and on the weights (Gaussian and Laplace priors: ridge and lasso). Logistic Regression replaces the
 Gaussian by a Bernoulli: logistic regression, cross-entropy as negative
 log-likelihood, and no finite maximum on separable data. Both models are
-discriminative — shortcut 3, model only $p(y \mid x)$. Generative vs. Discriminative Models shows that for
-yes/no attributes naive Bayes (<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) has the same linear log-odds
-and differs only in how the weights are fitted. When a score is a probability
+discriminative — shortcut 3, model only $p(y \mid x)$. The module ends with
+$K$ classes: the softmax and categorical cross-entropy, the same model on
+learned features as a deep network, a language model trained on the next
+token, and perplexity. The Summary collects the lecture in one table. When a score is a probability
 (calibration) follows in <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
 
 Running examples: house prices for five flats of 40–120 m² (a table on the
@@ -304,7 +325,7 @@ with a base rate of 1 in 1,000, and the house prices (flats of 40–120 m², the
 
 <div class="img-h-xl">
 
-![Argument map for Lecture 04: classical regression, least squares as a likelihood, noise models and penalties, logistic regression with only p(y | x), generative against discriminative](/courses/probabilistic-machine-learning/figures/l04-argument-map.svg)
+![Argument map for Lecture 04: classical regression, least squares as a likelihood, noise models and penalties, logistic regression with only p(y | x), softmax and deep networks](/courses/probabilistic-machine-learning/figures/l04-argument-map.svg)
 
 </div>
 
@@ -321,11 +342,9 @@ which a typo pulls less; a Gaussian prior on the weights gives ridge, a
 Laplace prior lasso. Logistic Regression: Bernoulli labels imply
 cross-entropy; the gradient is error × feature as in LMS; on separable data
 the maximum-likelihood estimate does not exist, and the Gaussian prior makes
-the peak finite. Generative vs. Discriminative Models: naive Bayes and
-logistic regression share the linear log-odds and differ in how the weights
-are fitted; in the simulation with correlated flags naive Bayes is ahead with
-few data and logistic regression ends lower — a trade-off under those
-assumptions, not a rule by sample size. Naive Bayes handles missing fields.
+the peak finite; the probabilities overfit. K classes: the softmax with
+categorical cross-entropy; on learned features a deep network, on the next
+token a language model, measured by perplexity.
 "What is dropped": the inputs are never modelled, so unusual inputs raise no
 warning.
 
@@ -469,41 +488,10 @@ compared directly. The intercept is a prediction at $x = 0$; with no flat below
 40 m² the data say nothing about it, which is the extrapolation problem the
 villa (600 m²) shows from the other side.
 
---
-
-## The Residual Sum of Squares
-
-
-<div class="q">
-
-Which line fits best? Measure each flat's miss, **square** it, add the squares
-up — and turn the line until the sum is smallest.
-
-</div>
-
-
-<div class="viz viz-lg" data-viz="ml/rss-squares" data-steps="2"
- data-params='{"start": 2}'></div>
-
-Notes:
-Step 0: the five flats, a candidate line through the point of means
-(80 m², 280 k€, the open circle) with slope 2 k€/m², and the residuals
-$y\_i - \hat{y}\_i$ as red segments: $-30, -40, +10, +20, +40$. Step 1: each
-residual becomes a square whose area is the squared residual; the caption
-gives their sum, 4,600 k€², and the inset places this line on the curve of RSS
-against the slope. Step 2: the least-squares line, slope 3, RSS 600. The
-slider turns the line about the point of means; every such line has its RSS on
-the parabola $\mathrm{RSS}(b) = S\_{yy} - 2bS\_{xy} + b^2 S\_{xx}$ (sums of
-squared and cross deviations from the means: 36,600, 12,000 and 4,000). The
-least-squares line passes through the point of means (two slides on), so the
-bottom of this parabola is the true minimum.
-
-Squares weigh large misses heavily: the 60 m² flat, 20 k€ below the line,
-contributes 400 of the 600.
 
 --
 
-## RSS, Formally
+## The Residual Sum of Squares, Formally
 
 
 <div class="c-definition">
@@ -535,13 +523,6 @@ $\mathrm{RSS} = 100 + 400 + 100 = 600$ k€².
 
 
 
-<div class="q fragment">
-
-Where is the bottom of the bowl — how do we find the optimal $\hat{\mathbf{w}}$?
-
-</div>
-
-
 Notes:
 $\mathrm{RSS}/n$ is the mean squared error, $\sqrt{\mathrm{RSS}/n}$ the
 root-mean-square error (RMSE) in the unit of the target: here
@@ -556,10 +537,52 @@ the computational cost of obtaining them. The two are independent.
 
 --
 
+## The Residual Sum of Squares - Example
+
+
+<div class="q">
+
+Which line fits best? Measure each flat's miss, **square** it, add the squares
+up — and turn the line until the sum is smallest.
+
+</div>
+
+
+<div class="viz viz-lg" data-viz="ml/rss-squares" data-steps="2"
+ data-params='{"start": 2}'></div>
+
+Notes:
+Step 0: the five flats, a candidate line through the point of means
+(80 m², 280 k€, the open circle) with slope 2 k€/m², and the residuals
+$y\_i - \hat{y}\_i$ as red segments: $-30, -40, +10, +20, +40$. Step 1: each
+residual becomes a square whose area is the squared residual; the caption
+gives their sum, 4,600 k€², and the inset places this line on the curve of RSS
+against the slope. Step 2: the least-squares line, slope 3, RSS 600. The
+slider turns the line about the point of means; every such line has its RSS on
+the parabola $\mathrm{RSS}(w\_1) = S\_{yy} - 2w\_1 S\_{xy} + w\_1^2 S\_{xx}$ (sums of
+squared and cross deviations from the means: 36,600, 12,000 and 4,000). The
+least-squares line passes through the point of means (two slides on), so the
+bottom of this parabola is the true minimum.
+
+Squares weigh large misses heavily: the 60 m² flat, 20 k€ below the line,
+contributes 400 of the 600.
+
+
+--
+
 ## Minimising RSS: Derivatives Set to Zero
 
 
-<div class="grid-2">
+<div class="q">
+
+Where is the bottom of the bowl — how do we find the optimal $\hat{\mathbf{w}}$?
+
+</div>
+
+
+
+
+<div class="grid-2 fragment">
 
 
 <div class="column">
@@ -609,8 +632,9 @@ $$
 $$
 \begin{aligned}
 \hat{w}\_1 &= \frac{\sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}}{\sum\_i x\_i^2 - n\overline{x}^2}
-= \frac{\sum\_i (x\_i - \overline{x})(y\_i - \overline{y})}{\sum\_i (x\_i - \overline{x})^2}
+= \frac{S\_{xy}}{S\_{xx}}
 \\\ \hat{w}\_0 &= \overline{y} - \hat{w}\_1\\, \overline{x}
+\\\ S\_{xy} &= \textstyle\sum\_i (x\_i - \overline{x})(y\_i - \overline{y}),\quad S\_{xx} = \textstyle\sum\_i (x\_i - \overline{x})^2
 \end{aligned}
 $$
 
@@ -643,7 +667,8 @@ Solving (1) for $w\_0$ says that the line passes through the point of means
 $(\overline{x}, \overline{y})$. In the insertion, $\sum\_i x\_i = n\overline{x}$
 turns $\overline{y}\sum\_i x\_i$ into $n\overline{x}\\,\overline{y}$ and
 $\overline{x}\sum\_i x\_i$ into $n\overline{x}^2$. The last equality in the box
-is the centred form: $\sum\_i (x\_i - \overline{x})(y\_i - \overline{y}) =
+is the centred form, with $S\_{xy}$ and $S\_{xx}$ the sums of cross and squared
+deviations from the means: $\sum\_i (x\_i - \overline{x})(y\_i - \overline{y}) =
 \sum\_i x\_i y\_i - n\overline{x}\\,\overline{y}$ and
 $\sum\_i (x\_i - \overline{x})^2 = \sum\_i x\_i^2 - n\overline{x}^2$. Dividing
 numerator and denominator by $n - 1$ gives
@@ -692,11 +717,11 @@ $$
 $$
 \begin{aligned}
 400\\,(280 - 80\\, w\_1) + 36{,}000\\, w\_1 &= 124{,}000
-\\\ 4{,}000\\, w\_1 &= 12{,}000
+\\\ \underbrace{4{,}000}\_{S\_{xx}}\\, w\_1 &= \underbrace{12{,}000}\_{S\_{xy}}
 \end{aligned}
 $$
 
-$\hat{w}\_1 = 3$ k€/m², $\ \hat{w}\_0 = 280 - 80 \cdot 3 = 40$ k€.
+$\hat{w}\_1 = S\_{xy}/S\_{xx} = 3$ k€/m², $\ \hat{w}\_0 = 280 - 80 \cdot 3 = 40$ k€.
 
 </div>
 
@@ -903,9 +928,9 @@ and $\mathbf{y} - \overline{y}$.
 
 <div class="fragment c-definition">
 
-**Slope $b$:** prediction $b(\mathbf{x} - \overline{x})$, residual
+**Slope $w\_1$:** prediction $w\_1(\mathbf{x} - \overline{x})$, residual
 $\mathbf{r}$ from there to $\mathbf{y} - \overline{y}$,
-$\\|\mathbf{r}\\|^2 = \mathrm{RSS}(b)$.
+$\\|\mathbf{r}\\|^2 = \mathrm{RSS}(w\_1)$.
 
 </div>
 
@@ -936,11 +961,11 @@ to the column space. These are two different pictures of the same quantity.
 
 Why centring is allowed: the normal equation for the column of ones,
 $\mathbf{1}^{\top}\mathbf{r} = 0$, reads
-$\sum\_i (y\_i - a - b x\_i) = 0$, so $a = \overline{y} - b\\,\overline{x}$ and
+$\sum\_i (y\_i - w\_0 - w\_1 x\_i) = 0$, so $w\_0 = \overline{y} - w\_1\\,\overline{x}$ and
 every least-squares line passes through the point of means. Substituting,
-$y\_i - \hat{y}\_i = (y\_i - \overline{y}) - b\\,(x\_i - \overline{x})$: the
+$y\_i - \hat{y}\_i = (y\_i - \overline{y}) - w\_1\\,(x\_i - \overline{x})$: the
 residuals, and hence the RSS, depend only on the centred values and the slope.
-The intercept is recovered afterwards from the means ($a = 280 - 3 \cdot 80 = 40$).
+The intercept is recovered afterwards from the means ($w\_0 = 280 - 3 \cdot 80 = 40$).
 
 Why centring is needed for the picture: the column space of $\mathbf{X}$ for
 the model $(1, x)$ is the plane spanned by $\mathbf{1}$ and $\mathbf{x}$ in
@@ -950,11 +975,11 @@ onto $\mathbf{1}$ (the mean is the projection coefficient), so subtracting the
 means projects everything onto the orthogonal complement of $\mathbf{1}$,
 where one direction is left for the model and the fit reduces to the slope:
 $\hat{w}\_1 = \frac{(\mathbf{x} - \overline{x})^{\top}(\mathbf{y} - \overline{y})}{\\|\mathbf{x} - \overline{x}\\|^2}
-= 12{,}000 / 4{,}000 = 3$, the projection coefficient. For $b = 2$ the residual
+= 12{,}000 / 4{,}000 = 3$, the projection coefficient. For $w\_1 = 2$ the residual
 has squared length $4{,}600$, the RSS of the first candidate line on the RSS
 slide.
 
-At $b = 3$ Pythagoras holds:
+At $w\_1 = 3$ Pythagoras holds:
 $\\|\mathbf{y} - \overline{y}\\|^2 = \\|\hat{\mathbf{y}} - \overline{y}\\|^2 + \\|\mathbf{r}\\|^2$,
 that is $36{,}600 = 36{,}000 + 600$: total variation = explained + residual.
 In general $\hat{\mathbf{y}} = \mathbf{H}\mathbf{y}$ with
@@ -2272,11 +2297,12 @@ would shrug it off — and what does the same idea say about the weights?
 
 Notes:
 The module answers the two open questions of the first module. Why squares:
-a density on the noise fixes the loss — Gaussian gives squared error, Laplace
+the loss is the negative log-likelihood of the noise model — Gaussian gives squared error, Laplace
 (heavier tails) gives absolute error, which a typo pulls far less. How to
-choose among infinitely many minimisers: a density on the weights fixes the
-penalty — a Gaussian prior gives ridge, a Laplace prior lasso — and loss plus
-penalty is the MAP estimate of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>. Logistic
+choose among infinitely many minimisers: the negative log-prior of the
+weights is the penalty — a Gaussian prior gives ridge, a Laplace prior lasso —
+and minimising loss plus penalty gives the MAP estimate of
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>. Logistic
 regression uses the Gaussian prior in the next module, where separable data
 leave the likelihood without a finite peak.
 
@@ -2560,48 +2586,216 @@ two noise models.
 
 --
 
+<!-- .slide: class="smaller" -->
 ## A Prior on the Weights: the MAP Estimate
 
 
 <div class="q">
 
-Gaussian noise: the likelihood's peak is least squares. What changes with a
-**prior** on $\mathbf{w}$ and the **posterior's** peak?
+Least squares is the peak of the likelihood. Where is the peak of the **posterior**?
 
 </div>
 
 
 
-<div class="grid-3-2 fragment">
+<div class="fragment">
+
+$$
+\begin{aligned}
+\hat{\mathbf{w}}\_{\mathrm{MAP}}
+= \arg\max\_{\mathbf{w}} p(\mathbf{w} \mid D)
+&\overset{\text{Bayes}}{=} \arg\max\_{\mathbf{w}} \frac{p(D \mid \mathbf{w})\\,p(\mathbf{w})}{p(D)}
+\overset{p(D)\text{ const.}}{=} \arg\max\_{\mathbf{w}}\\, p(D \mid \mathbf{w})\\,p(\mathbf{w})
+\\\ &\overset{-\log\text{ decreasing}}{=} \arg\min\_{\mathbf{w}} \big[{-\log p(D \mid \mathbf{w})} - \log p(\mathbf{w})\big]
+\end{aligned}
+$$
+
+</div>
+
+
+
+<div class="fragment">
+
+$$
+\begin{aligned}
+-\log p(D \mid \mathbf{w})
+&= -\log \underbrace{\prod\_{i=1}^{n} \frac{1}{\sqrt{2\pi\sigma^2}}\\, e^{-(y\_i - \mathbf{w}^{\top}\mathbf{x}\_i)^2 / 2\sigma^2}}\_{\substack{\text{noise } \varepsilon\_i \sim \mathcal{N}(0, \sigma^2) \text{, i.\\,i.\\,d.} \\\ \sigma\text{: how far a price scatters around the line}}}
+= \underbrace{\tfrac{n}{2}\log 2\pi\sigma^2}\_{\text{constant in } \mathbf{w}} +
+\underbrace{\frac{1}{2\sigma^2}\sum\_{i=1}^{n}\big(\eqb{y\_i} - \mathbf{w}^{\top}\eqb{\mathbf{x}\_i}\big)^2}\_{\text{RSS: data } \eqb{(\mathbf{x}\_i, y\_i)} \text{ and } \mathbf{w}}
+\\\ -\log p(\mathbf{w})
+&= -\log \underbrace{\prod\_{j=1}^{d} \frac{1}{\sqrt{2\pi\tau^2}}\\, e^{-w\_j^2 / 2\tau^2}}\_{\substack{\text{prior } w\_j \sim \mathcal{N}(0, \tau^2) \text{, independent} \\\ \tau\text{: how far a weight may lie from 0, before any data}}}
+= \underbrace{\tfrac{d}{2}\log 2\pi\tau^2}\_{\text{constant in } \mathbf{w}} +
+\underbrace{\eqc{\frac{\lVert\mathbf{w}\rVert^2}{2\tau^2}}}\_{\eqc{\mathbf{w} \text{ only, no data}}}
+\end{aligned}
+$$
+
+</div>
+
+
+
+<div class="fragment">
+
+$$
+\overset{\text{drop constants, }\times 2\sigma^2}{\Longrightarrow}\quad
+\hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\min\_{\mathbf{w}}\\;
+\sum\_{i=1}^{n}\big(\eqb{y\_i} - \mathbf{w}^{\top}\eqb{\mathbf{x}\_i}\big)^2 + \eqc{\lambda\lVert\mathbf{w}\rVert^2},
+\qquad \lambda = \frac{\sigma^2}{\tau^2}
+$$
+
+
+</div>
+
+
+Notes:
+Derivation: $\log p(\mathbf{w} \mid D) = \log p(D \mid \mathbf{w}) + \log p(\mathbf{w}) - \log p(D)$.
+With i.i.d. Gaussian noise,
+$-\log p(D \mid \mathbf{w}) = \mathrm{RSS}(\mathbf{w})/2\sigma^2 + \tfrac{n}{2}\log 2\pi\sigma^2$
+("Maximum Likelihood for the Weights"); with independent $\mathcal{N}(0, \tau^2)$
+priors, $-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert^2/2\tau^2 + \tfrac{d}{2}\log 2\pi\tau^2$.
+The constants do not depend on $\mathbf{w}$. This is the posterior peak of
+Lecture 03 (there for a Beta prior on a share), now with a normal prior on the
+weights.
+
+The noise model is unchanged, so the first term is the RSS as before; the prior
+adds a second term. The two differ in what they depend on: the RSS on the data
+and on $\mathbf{w}$, the penalty on $\mathbf{w}$ alone. More rows add terms to
+the sum while the penalty stays fixed, so the data increasingly outweigh the
+prior and the MAP estimate approaches least squares.
+
+Closed form: the gradient of $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert^2$ is
+$-2\mathbf{X}^{\top}(\mathbf{y} - \mathbf{X}\mathbf{w}) + 2\lambda\mathbf{w}$;
+setting it to zero gives the normal equations with $\lambda$ added to the
+diagonal of $\mathbf{X}^{\top}\mathbf{X}$. As written, the intercept is
+penalised as well; in practice it is left out of the penalty (next slide).
+
+--
+
+<!-- .slide: class="smaller" -->
+## Solving for the MAP Weights
+
+
+<div class="c-important">
+
+$$
+\hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\min\_{\mathbf{w}}\\;
+\sum\_{i=1}^{n}\big(\eqb{y\_i} - \mathbf{w}^{\top}\eqb{\mathbf{x}\_i}\big)^2 + \eqc{\lambda\lVert\mathbf{w}\rVert^2},
+\qquad \lambda = \frac{\sigma^2}{\tau^2}
+$$
+
+</div>
+
+
+
+<div class="grid-2">
+
+
+<div class="card">
+
+### $\sigma$: noise standard deviation
+in the unit of $y$: how far an observed $y\_i$ scatters around $\mathbf{w}^{\top}\mathbf{x}\_i$.
+A property of the data, **estimated** from the residuals.
+
+</div>
+
+
+<div class="card">
+
+### $\tau$: prior standard deviation
+in the unit of a weight: how far a weight may lie from 0 before any data.
+A belief, **chosen**; small $\tau$, large $\lambda$.
+
+</div>
+
+
+</div>
+
+
+
+<div class="fragment">
+
+**Gradient zero**, as for the normal equations:
+
+$$
+-2\\,\mathbf{X}^{\top}(\mathbf{y} - \mathbf{X}\mathbf{w}) + 2\lambda\mathbf{w} = \mathbf{0}
+\quad\Longrightarrow\quad
+\hat{\mathbf{w}}\_{\mathrm{MAP}} = (\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I})^{-1}\\,\mathbf{X}^{\top}\mathbf{y}
+$$
+
+</div>
+
+
+
+<div class="fragment">
+
+**One attribute**, centred, intercept not penalised: $\mathbf{X}^{\top}\mathbf{X}$ becomes $S\_{xx}$, $\mathbf{X}^{\top}\mathbf{y}$ becomes $S\_{xy}$:
+
+$$
+\hat{w}\_{1,\mathrm{MAP}} = \frac{S\_{xy}}{S\_{xx} + \lambda}
+\qquad\text{(least squares: } \lambda = 0\text{, } S\_{xy}/S\_{xx}\text{)}
+$$
+
+</div>
+
+
+Notes:
+The objective is the result of the previous slide. Its two parameters have
+different roles: $\sigma$ belongs to the noise model and describes the data,
+$\tau$ belongs to the prior and describes what we believe about the weights
+before seeing data. They are measured in different units; their ratio of
+variances $\lambda = \sigma^2/\tau^2$ has the unit of $\mathbf{X}^{\top}\mathbf{X}$,
+which is why it can be added to it.
+
+General solution: the gradient of $\mathrm{RSS} + \lambda\lVert\mathbf{w}\rVert^2$
+is $-2\mathbf{X}^{\top}(\mathbf{y} - \mathbf{X}\mathbf{w}) + 2\lambda\mathbf{w}$;
+setting it to zero gives $(\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I})\\,\mathbf{w} = \mathbf{X}^{\top}\mathbf{y}$,
+the normal equations with $\lambda$ added to the diagonal. For $\lambda > 0$
+the matrix is invertible even when $\mathbf{X}^{\top}\mathbf{X}$ is not.
+As written the intercept is penalised as well; in practice the attributes are
+centred and the intercept is left out of the penalty, so it stays
+$\bar{y} - \hat{\mathbf{w}}^{\top}\bar{\mathbf{x}}$.
+
+One attribute: with centred $\tilde{x}\_i = x\_i - \bar{x}$ and
+$\tilde{y}\_i = y\_i - \bar{y}$ the objective is
+$\sum\_i (\tilde{y}\_i - w\_1\tilde{x}\_i)^2 + \lambda w\_1^2$; its derivative
+$-2S\_{xy} + 2w\_1 S\_{xx} + 2\lambda w\_1$ is zero at $S\_{xy}/(S\_{xx} + \lambda)$.
+$\mathbf{X}^{\top}\mathbf{X}$ is then the single number $\sum\_i \tilde{x}\_i^2 = S\_{xx}$
+and $\mathbf{X}^{\top}\mathbf{y}$ is $\sum\_i \tilde{x}\_i\tilde{y}\_i = S\_{xy}$.
+
+--
+
+<!-- .slide: class="smaller" -->
+## How Strongly the Prior Pulls
+
+
+<div class="q">
+
+$\hat{w}\_{1,\mathrm{MAP}} = S\_{xy}/(S\_{xx} + \lambda)$. When does the prior move the slope far from least squares, and when hardly at all?
+
+</div>
+
+
+
+<div class="grid-3-2">
 
 
 <div class="column">
 
-<span class="eyebrow">In general</span>
-
-**MAP:** the peak of $p(\mathbf{w} \mid D) \propto p(D \mid \mathbf{w})\\,p(\mathbf{w})$,
-$\ \hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\max\_{\mathbf{w}} \big[\log p(D \mid \mathbf{w}) + \log p(\mathbf{w})\big]$.
-
-**Prior:** small weights, each $w\_j \sim \mathcal{N}(0, \tau^2)$. With Gaussian noise:
-
-$$
-\hat{\mathbf{w}}\_{\mathrm{MAP}} = \arg\min\_{\mathbf{w}}\\;
-\underbrace{\frac{1}{2\sigma^2}\sum\_{i=1}^{n}\big(\eqb{y\_i} - \mathbf{w}^{\top}\eqb{\mathbf{x}\_i}\big)^2}\_{\substack{\text{RSS: data } \eqb{(\mathbf{x}\_i, y\_i)} \text{ and } \mathbf{w}\\\ \text{noise model, unchanged}}} +
-\underbrace{\eqc{\frac{\lVert\mathbf{w}\rVert^2}{2\tau^2}}}\_{\substack{\eqc{\mathbf{w} \text{ only, no data}}\\\ \text{prior, new}}}
-$$
+<div class="viz viz-full" data-viz="ml/prior-pull" data-steps="4"></div>
 
 </div>
 
 
-<div class="c-example">
+<div class="column small">
 
-<span class="eyebrow">The five flats, the slope</span>
+**A narrower prior.** A smaller $\tau$ means a stronger belief that the slope
+is near 0. Then $\lambda = \sigma^2/\tau^2$ is larger, the denominator
+$S\_{xx} + \lambda$ grows, and the slope shrinks towards 0.
 
-Prior: slope $\sim \mathcal{N}(0, 1^2)$ k€/m²; noise $\sigma^2 = 120$
+**Noisier data.** A larger $\sigma$ means the prices say less about the
+slope. Again $\lambda$ is larger, and the prior counts for more.
 
-$\lambda = \sigma^2 / \tau^2 = 120$
-
-slope $= \dfrac{12{,}000}{4{,}000 + 120} = 2.91$ (least squares: 3)
+**More data.** $S\_{xx}$ and $S\_{xy}$ are sums over the rows and grow with
+every row; $\lambda$ does not. The slope approaches least squares.
 
 </div>
 
@@ -2612,37 +2806,32 @@ slope $= \dfrac{12{,}000}{4{,}000 + 120} = 2.91$ (least squares: 3)
 
 <div class="fragment c-insight">
 
-The noise model still fixes the loss; the prior **adds a term** pulling $\mathbf{w}$ towards 0.
+The prior acts like a fixed amount $\lambda$ added to $S\_{xx}$: it pulls strongly
+when the data are few or noisy, and hardly when they are many.
 
 </div>
 
 
 Notes:
-The two terms differ in what they depend on: the RSS on the data
-$(\mathbf{x}\_i, y\_i)$ and on $\mathbf{w}$, the prior term on $\mathbf{w}$
-alone. More rows add terms to the sum while the penalty stays fixed, so the
-data increasingly outweigh the prior and the MAP estimate approaches least
-squares.
+All three statements read off $S\_{xy}/(S\_{xx} + \lambda)$ with
+$\lambda = \sigma^2/\tau^2$. Since $S\_{xy} = \hat{w}\_{1,\mathrm{LS}}\\,S\_{xx}$,
+the MAP slope is the least-squares slope times $S\_{xx}/(S\_{xx} + \lambda)$;
+the figure plots this share for a standardised attribute, where $S\_{xx}$
+grows by 1 per row. Each curve passes ½ at $n = \lambda$: the prior weighs
+as much as $\lambda$ rows. The prior's term $\lambda w\_1^2$ is a single term
+in the objective, the data's $\sum\_i (\ldots)^2$ has one term per row, so the
+data outweigh a fixed prior as $n$ grows. The noise variance itself does not
+shrink with more rows: $\hat\sigma^2 = \mathrm{RSS}/n$ estimates a property of
+the data, not of the sample size.
 
-Derivation: $\log p(\mathbf{w} \mid D) = \log p(D \mid \mathbf{w}) + \log p(\mathbf{w}) - \log p(D)$;
-the last term does not depend on $\mathbf{w}$. With Gaussian noise,
-$-\log p(D \mid \mathbf{w}) = \mathrm{RSS}/2\sigma^2 + \text{const}$; with
-independent $\mathcal{N}(0, \tau^2)$ priors,
-$-\log p(\mathbf{w}) = \lVert\mathbf{w}\rVert^2/2\tau^2 + \text{const}$.
-Multiplying by $2\sigma^2$ gives $\mathrm{RSS} + (\sigma^2/\tau^2)\lVert\mathbf{w}\rVert^2$.
-This is the peak of Lecture 03 for a Beta prior on a share, now with a normal
-prior on the weights.
+The same behaviour appeared with the Beta prior of Lecture 03: a prior worth a
+few virtual observations is overwhelmed by many real ones. Here $\lambda$
+plays that role, measured in the unit of $S\_{xx}$.
 
-Example: the floor areas are centred and the intercept is not penalised (it
-becomes $\overline{y} - \text{slope}\cdot\overline{x}$). Minimising
-$\sum\_i (y\_i - \overline{y} - b(x\_i - \overline{x}))^2 + \lambda b^2$ gives
-$b = S\_{xy}/(S\_{xx} + \lambda)$ with $S\_{xy} = 12{,}000$ and $S\_{xx} = 4{,}000$
-from module 1, and $\sigma^2 = 120$ is $\hat\sigma^2\_{\mathrm{ML}}$. A prior
-standard deviation of 1 k€/m² says slopes beyond $\pm 2$ k€/m² are unlikely;
-the five flats still move the slope to 2.91. With $\tau = 0.5$,
-$\lambda = 480$ and the slope is 2.68. The data term grows with $n$
-($S\_{xx}$ is a sum over rows), the prior term does not, so with many flats the
-MAP estimate approaches least squares.
+For the five flats ($S\_{xy} = 12{,}000$, $S\_{xx} = 4{,}000$,
+$\hat\sigma^2 = 120$): $\tau = 1$ k€/m² gives $\lambda = 120$ and slope 2.91;
+$\tau = 0.5$ gives 2.68; $\tau = 0.25$ gives 2.03; ten copies of each flat
+with $\tau = 1$ give 2.99. Least squares: 3.
 
 --
 
@@ -2788,7 +2977,7 @@ Notes:
 With $\lambda \to 0$ the penalty vanishes and the normal equations return;
 this is Lecture 03's statement that MAP under a flat prior is the MLE. With
 $\lambda \to \infty$ any non-zero penalised weight costs without bound, so the
-slope goes to 0; the unpenalised intercept then fits the mean, 277.3 k€. Every
+slope goes to 0; the unpenalised intercept then fits the mean, 280 k€. Every
 $\lambda$ in between is a compromise between the data and the belief that
 weights are small; it is chosen like the polynomial degree, on held-out data.
 
@@ -2799,10 +2988,11 @@ weights are small; it is chosen like the polynomial degree, on held-out data.
 
 <div class="takeaway">
 
-A density on the **noise** fixes the loss, a density on the **weights** fixes
-the penalty: Gaussian gives squared error and ridge, Laplace gives absolute
-error and lasso. Loss plus penalty is the posterior's peak (MAP) — still one
-point, the spread still dropped.
+The **loss** is the negative log-likelihood of the noise model: Gaussian
+noise gives squared error, Laplace noise absolute error. The **penalty** is the
+negative log-prior of the weights: a Gaussian prior gives ridge, a Laplace
+prior the lasso. Minimising loss plus penalty gives the MAP estimate, the peak
+of $p(\mathbf{w} \mid D)$ — a single point; the posterior's spread is not used.
 
 </div>
 
@@ -2816,11 +3006,22 @@ point, the spread still dropped.
 
 <div class="guiding-question">
 
-**Guiding Question:** <a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a>'s fraud model said 0.55. Where does such a
-number come from — and what does the model refuse to know?
+**Guiding Question:** Fraud or not is a label, 0 or 1. What goes wrong when
+least squares fits a line to it — and which noise model belongs to a 0/1
+outcome?
 
 </div>
 
+
+Notes:
+The module continues the thread of the previous one: a noise model determines
+the loss. Gaussian noise gave squared error, Laplace noise absolute error; a
+0/1 label admits neither. The first slide fits least squares to 0/1 labels
+anyway and shows its two failures (predictions outside $[0, 1]$, a boundary
+moved by a correctly classified point). The Bernoulli distribution is the
+noise model of a 0/1 outcome; its negative log-likelihood is the
+cross-entropy, and a linear model of the log-odds keeps the predicted
+probability in $(0, 1)$.
 
 --
 
@@ -2839,12 +3040,22 @@ the 0.5 boundary as an equal-cost illustration; decision costs belong to L06.
 <!-- .slide: class="smaller" -->
 ## Why Not Regress on 0/1?
 
-Code fraud as $y = 1$, legitimate as $y = 0$, and fit the line of probabilistic linear regression.
 
-<div class="viz viz-xl" data-viz="ml/linear-probability" data-steps="1"></div>
+<div class="grid-2-1">
 
 
-<div class="grid-2">
+<div class="column">
+
+<div class="viz viz-full" data-viz="ml/linear-probability" data-steps="1"></div>
+
+</div>
+
+
+<div class="column small">
+
+Code fraud as $y = 1$, legitimate as $y = 0$, fit $\hat{y} = \hat{w}\_0 + \hat{w}\_1 x$
+by least squares, and classify as fraud if $\hat{y} \ge 0.5$. The **boundary**
+is where the line crosses 0.5.
 
 
 <div class="card bad">
@@ -2866,6 +3077,9 @@ yet its residual $-3.7$ flattens the line, and the 6 k€ fraud is missed.
 </div>
 
 
+</div>
+
+
 
 <div class="c-important fragment">
 
@@ -2878,8 +3092,11 @@ model that produces 0s and 1s.
 Notes:
 The example (viz ml/linear-probability): eight transactions, legitimate at
 1, 2, 3, 4 k€ and fraud at 6, 7, 8, 9 k€. Least squares on the 0/1 labels
-gives $\hat{y} = -0.33 + 0.167\\,x$, boundary $\hat{y} = 0.5$ at 5 k€, which
-separates the two classes. Adding a fraud of 30 k€, which that line already
+gives $\hat{y} = -0.33 + 0.167\\,x$ ($\bar{x} = 5$, $\bar{y} = 0.5$,
+$S\_{xy} = 10$, $S\_{xx} = 60$). The decision function is
+$\hat{y}(x) \ge 0.5$; solving $\hat{w}\_0 + \hat{w}\_1 x = 0.5$ gives the
+boundary at 5 k€, which separates the two classes. The threshold 0.5 treats
+both errors as equally costly; other costs move it (Lecture 06). Adding a fraud of 30 k€, which that line already
 classifies correctly ($\hat{y} = 4.67$), gives a residual of $1 - 4.67 = -3.7$,
 squared 13.4, far more than all other rows together (RSS 0.33). The refit
 $\hat{y} = 0.29 + 0.034\\,x$ moves the boundary to 6.16 k€; the 6 k€ fraud
@@ -2945,20 +3162,21 @@ The label is 0 or 1. Which noise model produces it, and which loss follows?
 
 <div class="fragment">
 
-**Noise model:** given $\mathbf{x}$, the label is a **Bernoulli** draw, a coin
-with bias $h = \sigma(\mathbf{w}^{\top}\mathbf{x})$:
-$P(y \mid \mathbf{x}, \mathbf{w}) = h$ for $y = 1$ and $1 - h$ for $y = 0$, in one
-formula $h^{y}(1 - h)^{1 - y}$.
-
-**Loss:** the negative log-likelihood of i.i.d. rows, as for Gaussian and Laplace noise:
+**Model.** Given $\mathbf{x}\_i$, the label is a Bernoulli draw, *independently for every row*:
 
 $$
-L(\mathbf{w}) = -\sum\_{i=1}^{n} \ln P(y\_i \mid \mathbf{x}\_i, \mathbf{w})
-= -\sum\_{i=1}^{n} \Big[ y\_i \ln h\_i + (1-y\_i)\ln(1-h\_i) \Big],
-\qquad h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)
+y\_i \mid \mathbf{x}\_i \sim \mathrm{Bernoulli}(h\_i),
+\qquad
+h\_i = P(y\_i = 1 \mid \mathbf{x}\_i, \mathbf{w}) = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)
 $$
 
-the **cross-entropy**.
+**Probability of one label.** Both cases in one formula:
+
+$$
+P(y\_i \mid \mathbf{x}\_i, \mathbf{w}) = h\_i^{\\,y\_i}\\,(1 - h\_i)^{1 - y\_i}
+= \begin{cases} h\_i & \text{if } y\_i = 1
+\\\ 1 - h\_i & \text{if } y\_i = 0 \end{cases}
+$$
 
 </div>
 
@@ -2966,18 +3184,17 @@ the **cross-entropy**.
 
 <div class="fragment">
 
-| probability the model gives the true label | 0.99 | 0.5 | 0.01 |
-|---|---|---|---|
-| cost of the row, $-\ln$ of it | 0.01 | 0.69 | 4.6 |
+**Loss.** The negative log-likelihood of the $n$ independent rows:
 
-</div>
+$$
+\begin{aligned}
+L(\mathbf{w}) = -\ln \prod\_{i=1}^{n} P(y\_i \mid \mathbf{x}\_i, \mathbf{w})
+&= -\sum\_{i=1}^{n} \ln\\!\big(h\_i^{\\,y\_i}(1 - h\_i)^{1 - y\_i}\big)
+\\\ &= -\sum\_{i=1}^{n} \big[\\, y\_i \ln h\_i + (1 - y\_i)\ln(1 - h\_i) \\,\big]
+\end{aligned}
+$$
 
-
-
-<div class="c-important fragment">
-
-A row costs $-\ln$ of the probability given to its label: right and sure costs
-almost nothing, so the 30 k€ fraud no longer pulls; sure and wrong costs a lot.
+the **cross-entropy**; $\hat{\mathbf{w}}\_{\mathrm{ML}} = \arg\min\_{\mathbf{w}} L(\mathbf{w})$.
 
 </div>
 
@@ -2988,91 +3205,34 @@ standard loss of classifiers and neural networks, but it is usually
 introduced as a formula. Here it follows from the same recipe as RSS and the
 absolute error: choose a noise model, take the negative log-likelihood.
 
-The table: $-\ln 0.99 = 0.010$, $-\ln 0.5 = 0.693$, $-\ln 0.01 = 4.61$; the
-cost grows without bound as the probability of the true label approaches 0.
-Squared error on 0/1 labels is bounded by 1 per row for scores in $[0, 1]$
-and, for the line, charges rows on the correct side; cross-entropy charges a
-correct and confident row almost nothing. The 30 k€ fraud of "Why Not Regress
-on 0/1?" has $h \approx 1$ under any fit with a positive slope, so its cost
-and its pull vanish.
+Steps. (1) The model: $y\_i$ given $\mathbf{x}\_i$ is Bernoulli with parameter
+$h\_i$, and the parameter is the sigmoid of the linear score of the previous
+slide, so $0 < h\_i < 1$ for every $\mathbf{w}$. (2) The exponent form: for
+$y\_i = 1$ the factor $(1 - h\_i)^0$ is 1 and the formula gives $h\_i$; for
+$y\_i = 0$ the factor $h\_i^0$ is 1 and it gives $1 - h\_i$. (3) Independence
+of the rows given their $\mathbf{x}\_i$ turns the likelihood into a product,
+the logarithm turns the product into a sum, and
+$\ln(h^{y}(1 - h)^{1 - y}) = y\ln h + (1 - y)\ln(1 - h)$.
 
-Answer: a Bernoulli noise model. Given $\mathbf{x}\_i$, the label is a draw
-$y\_i \sim \mathrm{Bernoulli}(h\_i)$ with $h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$;
-$h\_i^{y\_i}(1 - h\_i)^{1 - y\_i}$ is a compact way of writing $h\_i$ for $y\_i = 1$
-and $1 - h\_i$ for $y\_i = 0$. Taking logs and summing over i.i.d. rows gives
-$\ell(\mathbf{w}) = -L(\mathbf{w})$. It is the derivation of the coin estimate
-$h/n$ in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>, with the single bias $\theta$ replaced by a bias
-$h(\mathbf{x})$ for every row.
+It is the derivation of the coin estimate $h/n$ in
+<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>, with the single bias $\theta$
+replaced by a bias $h(\mathbf{x}\_i)$ for every row. Unlike RSS, setting the
+gradient to zero gives no closed form (next slide).
 
 The name: $-[y \ln h + (1 - y)\ln(1 - h)]$ is the cross-entropy between the
-observed label distribution (all mass on $y$) and the predicted one. The model is
+observed label distribution (all mass on $y$) and the predicted one (next
+slide). The model is
 conditional: it describes $y$ given $\mathbf{x}$ and contains no distribution
 from which a transaction $\mathbf{x}$ could be generated.
 
 --
 
-## The Same Update Again
-
-With $\sigma' = \sigma(1 - \sigma)$, the gradient of the log-likelihood is
-
-$$
-\frac{\partial \ell}{\partial \mathbf{w}} = \sum\_{i=1}^{n} (y\_i - h\_i)\mathbf{x}\_i
-$$
-
-| model | noise | loss | gradient of $\ell$ |
-|---|---|---|---|
-| linear regression | Gaussian | squared error | $\frac{1}{\sigma^2}\sum\_i (y\_i - \mathbf{w}^{\top}\mathbf{x}\_i)\mathbf{x}\_i$ |
-| logistic regression | Bernoulli | cross-entropy | $\sum\_i (y\_i - \sigma(\mathbf{w}^{\top}\mathbf{x}\_i))\mathbf{x}\_i$ |
-
-
-<div class="grid-2">
-
-
-<div class="c-note">
-
-Error × feature — the LMS update with a sigmoid in the prediction; no closed
-form, so iterate.
-
-</div>
-
-
-<div class="c-example">
-
-The 30 k€ fraud: $h \approx 1$, so its pull $(y - h)\\,\mathbf{x} \approx \mathbf{0}$.
-Under squared error its residual was $-3.7$.
-
-</div>
-
-
-</div>
-
-
-Notes:
-Derivation for one row, using $\sigma'(z) = \sigma(z)(1 - \sigma(z))$:
-$\frac{\partial}{\partial \mathbf{w}}[y \ln h + (1 - y)\ln(1 - h)]
-= \left(\frac{y}{h} - \frac{1 - y}{1 - h}\right) h(1 - h)\\,\mathbf{x} = (y - h)\\,\mathbf{x}$.
-Both gradients in the table are error × feature; the per-example ascent step
-$\mathbf{w} \leftarrow \mathbf{w} + \eta\\,(y - h)\\,\mathbf{x}$ is the LMS rule
-with the prediction $\sigma(\mathbf{w}^{\top}\mathbf{x})$.
-
-Setting the logistic gradient to zero gives equations that are non-linear in
-$\mathbf{w}$, so there is no closed form. The negative log-likelihood is convex,
-so gradient methods or Newton's method (iteratively reweighted least squares)
-find the global optimum whenever one exists. Per-example loss: a fraud scored
-0.01 costs $-\ln 0.01 \approx 4.61$, scored 0.99 costs $-\ln 0.99 \approx 0.01$;
-the cost grows without bound as a confident score approaches the wrong label.
-
---
-
-## When the Peak Runs Away
-
-<div class="viz viz-lg" data-viz="ml/logistic-runaway" data-steps="5"></div>
+## Gradient of the Loss Function
 
 
 <div class="q">
 
-Every fraud scores above every legitimate case. Where is the peak of the
-likelihood?
+No closed form: gradient descent on $L(\mathbf{w})$. Which direction does one row push?
 
 </div>
 
@@ -3080,31 +3240,162 @@ likelihood?
 
 <div class="fragment">
 
-**Nowhere.** The likelihood keeps rising as the slope grows; the scores harden
-to 0 and 1. A Gaussian prior on the weights — the ridge penalty of the
-previous module — makes the posterior's peak finite.
+With $h\_i = \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$ and $\sigma'(z) = \sigma(z)\\,(1 - \sigma(z))$,
+so $\partial h\_i / \partial \mathbf{w} = h\_i(1 - h\_i)\\,\mathbf{x}\_i$:
+
+$$
+\frac{\partial}{\partial \mathbf{w}}\Big[{-y\_i \ln h\_i} - (1 - y\_i)\ln(1 - h\_i)\Big]
+= -\Big(\frac{y\_i}{h\_i} - \frac{1 - y\_i}{1 - h\_i}\Big)\\,h\_i(1 - h\_i)\\,\mathbf{x}\_i
+= -(y\_i - h\_i)\\,\mathbf{x}\_i
+$$
+
+$$
+\nabla L(\mathbf{w}) = -\sum\_{i=1}^{n} (y\_i - h\_i)\\,\mathbf{x}\_i
+\qquad\Longrightarrow\qquad
+\mathbf{w} \leftarrow \mathbf{w} + \eta \sum\_{i=1}^{n} (y\_i - h\_i)\\,\mathbf{x}\_i
+$$
+
+</div>
+
+
+
+<div class="grid-2 fragment">
+
+
+<div class="card">
+
+### Linear regression, Gaussian noise
+error $e\_i = y\_i - \mathbf{w}^{\top}\mathbf{x}\_i$, step $\eta \sum\_i e\_i\\,\mathbf{x}\_i$
+
+</div>
+
+
+<div class="card">
+
+### Logistic regression, Bernoulli noise
+error $e\_i = y\_i - \sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$, step $\eta \sum\_i e\_i\\,\mathbf{x}\_i$
+
+</div>
+
+
+</div>
+
+
+
+<div class="fragment c-insight">
+
+Error × feature in both: the LMS rule, with the sigmoid in the prediction. A
+row pulls with its error, which is at most 1 in size.
 
 </div>
 
 
 Notes:
-Data: one risk signal, six legitimate cases at $x \le 0.2$ and four frauds at
-$x \ge 0.6$, perfectly separated. Gradient ascent with step size 0.05 from
-$\mathbf{w} = 0$; steps 1–4 show the curve after 10, 100, 1,000 and 10,000
-steps, with slope 1.4, 3.6, 8.3, 17.8 and log-likelihood $-2.68$, $-1.04$,
-$-0.36$, $-0.06$. The log-likelihood is bounded above by 0 and approaches it only
-as the slope tends to infinity, so no finite maximiser exists; the optimiser
-behaves correctly. Step 5: a Gaussian prior $\mathcal{N}(0, 1)$ on the slope
-(intercept unpenalised); the MAP estimate converges to slope 1.4 and stays there.
+Derivation for one row: $\ln h\_i$ has derivative $(1 - h\_i)\\,\mathbf{x}\_i$ and
+$\ln(1 - h\_i)$ has derivative $-h\_i\\,\mathbf{x}\_i$, so
+$y\_i(1 - h\_i) - (1 - y\_i)h\_i = y\_i - h\_i$, the same result as on the slide.
+For linear regression the gradient of RSS$/2\sigma^2$ is
+$-\tfrac{1}{\sigma^2}\sum\_i e\_i\\,\mathbf{x}\_i$ ("Gaussian Noise Gives the
+Loss"); the factor $1/\sigma^2$ goes into the step size. The per-example step
+$\mathbf{w} \leftarrow \mathbf{w} + \eta\\,(y\_i - h\_i)\\,\mathbf{x}\_i$ is the
+LMS rule with the prediction $\sigma(\mathbf{w}^{\top}\mathbf{x}\_i)$.
+
+Setting the gradient to zero gives equations that are non-linear in
+$\mathbf{w}$, so there is no closed form. $L$ is convex (its Hessian
+$\sum\_i h\_i(1 - h\_i)\\,\mathbf{x}\_i\mathbf{x}\_i^{\top}$ is positive
+semi-definite), so gradient descent or Newton's method (iteratively reweighted
+least squares) finds the global minimum whenever one exists — the next slide
+show a case where it does not.
+
+The error $y\_i - h\_i$ lies in $(-1, 1)$: unlike the residual of least squares,
+a row far on the correct side has error near 0 and pulls with almost no force.
+
+--
+
+## When the Peak Runs Away: Overfitting
+
+
+<div class="q">
+
+The nine transactions are **separable** at 5 k€. What does maximum likelihood make of that?
+
+</div>
+
+
+
+<div class="grid-3-2">
+
+
+<div class="column">
+
+<div class="viz viz-full" data-viz="ml/logistic-runaway" data-steps="5"></div>
+
+</div>
+
+
+<div class="column small">
+
+
+<div class="fragment">
+
+**It never stops.** Larger weights keep the boundary and move every $h\_i$
+closer to its label: the training loss reaches 0 only as
+$\lVert\mathbf{w}\rVert \to \infty$.
+
+</div>
+
+
+
+<div class="fragment c-warning">
+
+**Overfitting.** The loss on held-out transactions rises: the probabilities
+harden to 0 and 1. A Gaussian prior (ridge) stops at slope 1.1, with the
+lowest held-out loss.
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+Notes:
+The problem: the maximum-likelihood estimate does not exist. On separable
+data a threshold classifies every row correctly, and the likelihood rewards
+making that threshold sharper: scaling $\mathbf{w}$ by $c > 1$ keeps the
+boundary $-w\_0/w\_1$ and pushes every $h\_i$ towards its label. $L(c\\,\mathbf{w})$
+decreases towards 0 as $c \to \infty$ without reaching it, so no finite
+$\mathbf{w}$ is a minimiser. The optimiser does what it should; the estimate
+it is chasing is not there. In practice the weights grow until the iteration
+limit and the model reports probabilities near 0 and 1.
+
+This is overfitting, but of the probabilities, not of the boundary: the
+boundary stays at 5 k€, while the confidence grows without limit. The model
+has only two weights; it overfits through their size, not through their
+number as the capacity dial of <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>
+did. A new transaction near the boundary then costs a lot: after 100,000
+steps a fraud of 4.5 k€ gets probability 0.07 (cost $-\ln 0.07 = 2.6$) and
+a legitimate one of 5.5 k€ gets 0.93; as the weights grow further, these
+costs go to infinity.
+
+Figure: gradient ascent on the log-likelihood from $\mathbf{w} = 0$ with step
+size 0.02; mean cross-entropy per row on the nine training rows and on four
+held-out rows (2.5 k€ legitimate, 4.5 k€ fraud, 5.5 k€ legitimate, 7.5 k€
+fraud). After 100, 1,000, 10,000 and 100,000 steps: slope 0.54, 1.46, 3.01,
+5.10; training loss 0.25, 0.06, 0.01, 0.001; held-out loss 0.57, 0.58, 0.86,
+1.31. Step 5: a prior $\mathcal{N}(0, 1)$ on the slope (intercept
+unpenalised); the MAP estimate converges to slope 1.14 with the boundary at
+5.00 k€, training loss 0.09 and held-out loss 0.54, and stays there.
 
 The same holds in any dimension: if a hyperplane separates the classes, scaling
-its weights up raises the likelihood indefinitely. $n$ points in general
-position are always separable when $n \le p + 1$, so separation is common with
-many features and few positives. Libraries usually penalise by default —
-scikit-learn's LogisticRegression applies an L2 penalty unless told otherwise,
-the Gaussian prior of <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>.
-The penalty controls exactly the diverging directions: cross-entropy plus
-$\lVert\mathbf{w}\rVert^2/2\tau^2$ grows without bound as the weights do,
+its weights up lowers the loss indefinitely. $n$ points in general position are
+always separable when $n \le d + 1$, so separation is common with many features
+and few positives. Libraries usually penalise by default — scikit-learn's
+LogisticRegression applies an L2 penalty unless told otherwise, the Gaussian
+prior of <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>. Cross-entropy
+plus $\lVert\mathbf{w}\rVert^2/2\tau^2$ grows without bound as the weights do,
 so a finite minimiser exists.
 
 Unlike three heads in three flips in <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>,
@@ -3114,31 +3405,449 @@ diverge.
 
 --
 
-## Shortcut 3: Model Only $p(y \mid \mathbf{x})$
-
-Linear and logistic regression are **discriminative**: a model of $y$ given
-$\mathbf{x}$, none of $\mathbf{x}$.
+<!-- .slide: class="smaller" -->
+## Ridge for Logistic Regression: the MAP Loss
 
 
-<div class="grid-2">
+<div class="q">
 
-
-<div class="card bad">
-
-### What is dropped: $p(\mathbf{x})$
-- a transaction unlike any seen still gets a confident score
-- a missing field cannot be averaged out — it must be filled in
-- no way to simulate a plausible transaction
+The prior $w\_j \sim \mathcal{N}(0, \tau^2)$ of linear regression, now with Bernoulli noise: which loss?
 
 </div>
 
 
-<div class="card good">
 
-### What is gained
-- no assumptions about how features are distributed — where, with hundreds
-  of features, most modelling errors hide
-- every parameter serves the decision
+<div class="fragment">
+
+$$
+\begin{aligned}
+\hat{\mathbf{w}}\_{\mathrm{MAP}}
+&= \arg\min\_{\mathbf{w}}\\; \big[-\log p(D \mid \mathbf{w}) - \log p(\mathbf{w})\big]
+\\\ &= \arg\min\_{\mathbf{w}}\\;
+\underbrace{-\sum\_{i=1}^{n}\big[\eqb{y\_i}\ln h\_i + (1 - \eqb{y\_i})\ln(1 - h\_i)\big]}\_{\text{cross-entropy: Bernoulli noise}} +
+\underbrace{\eqc{\frac{\lVert\mathbf{w}\rVert^2}{2\tau^2}}}\_{\eqc{\text{Gaussian prior}}},
+\qquad h\_i = \sigma(\mathbf{w}^{\top}\eqb{\mathbf{x}\_i})
+\end{aligned}
+$$
+
+</div>
+
+
+
+<div class="fragment">
+
+| | noise model → loss | Gaussian prior → penalty |
+|---|---|---|
+| linear | Gaussian → $\mathrm{RSS}/2\sigma^2$ | $\lVert\mathbf{w}\rVert^2/2\tau^2$ |
+| logistic | Bernoulli → cross-entropy | $\lVert\mathbf{w}\rVert^2/2\tau^2$ |
+
+</div>
+
+
+
+<div class="fragment c-insight">
+
+Only the loss changes with the noise model; the penalty is the same. Its pull
+$-\mathbf{w}/\tau^2$ towards 0 grows with $\mathbf{w}$: the weights cannot run away.
+
+</div>
+
+
+Notes:
+Derivation as for linear regression: Bayes' theorem, $p(D)$ constant in
+$\mathbf{w}$, and $-\log$ turns the product into a sum. The Bernoulli
+likelihood gives the cross-entropy; the Gaussian prior gives
+$\sum\_j w\_j^2/2\tau^2$ plus a constant. The intercept is usually left
+unpenalised (its prior is flat), as in the figure of the previous slide,
+where the prior $\mathcal{N}(0, 1)$ sits on the slope only.
+
+Gradient step: linear
+$\mathbf{w} \leftarrow \mathbf{w} + \eta\big[\sum\_i e\_i\mathbf{x}\_i/\sigma^2 - \mathbf{w}/\tau^2\big]$,
+logistic $\mathbf{w} \leftarrow \mathbf{w} + \eta\big[\sum\_i (y\_i - h\_i)\\,\mathbf{x}\_i - \mathbf{w}/\tau^2\big]$:
+error × feature, minus weight decay.
+
+Why no $\sigma$: the Bernoulli has no separate noise parameter, its variance
+$h(1 - h)$ is fixed by the mean. Written as "loss $+ \lambda\lVert\mathbf{w}\rVert^2$",
+$\lambda = 1/2\tau^2$; in linear regression, after multiplying by $2\sigma^2$,
+$\lambda = \sigma^2/\tau^2$. scikit-learn's LogisticRegression minimises
+$\tfrac12\lVert\mathbf{w}\rVert^2 + C \cdot$ cross-entropy, so $C = \tau^2$:
+a small $C$ is a narrow prior.
+
+Why the weights stop: on separable data the cross-entropy keeps falling as
+$\lVert\mathbf{w}\rVert$ grows, but ever more slowly (its gradient tends to
+0), while the penalty grows quadratically. The sum has a finite minimum, and
+being convex plus strictly convex, exactly one.
+
+--
+
+<!-- .slide: class="smaller" -->
+## $K$ Classes: the Softmax
+
+
+<div class="q">
+
+How does the model extend from two classes to $K$?
+
+</div>
+
+
+
+<div class="c-definition">
+
+Input $\mathbf{x} = (1, x\_1, \ldots, x\_d)^{\top} \in \mathbb{R}^{d+1}$ ($x\_0 = 1$ for the
+intercept), label $y \in \\{1, \ldots, K\\}$. **One weight vector per class**,
+$\mathbf{w}\_k \in \mathbb{R}^{d+1}$, stacked as $\mathbf{W} = (\mathbf{w}\_1, \ldots, \mathbf{w}\_K) \in \mathbb{R}^{(d+1) \times K}$;
+class $k$ gets the score $z\_k = \mathbf{w}\_k^{\top}\mathbf{x}$, and the **softmax** turns
+the $K$ scores into probabilities:
+
+$$
+q\_k = P(y = k \mid \mathbf{x}, \mathbf{W}) = \frac{e^{z\_k}}{\sum\_{j=1}^{K} e^{z\_j}},
+\qquad k = 1, \ldots, K
+$$
+
+$q\_k$ is the **predicted probability** of class $k$ ($q\_{ik}$ for row $i$), the $K$-class
+counterpart of $h\_i$; $\mathbf{q} = \operatorname{softmax}(\mathbf{z})$ is the predicted distribution.
+
+</div>
+
+
+
+<div class="grid-2 fragment">
+
+
+<div class="card">
+
+### A distribution
+$q\_k > 0$ and $\sum\_k q\_k = 1$ for any scores; adding the same constant to every $z\_k$
+leaves $\mathbf{q}$ unchanged.
+
+</div>
+
+
+<div class="card">
+
+### $K = 2$: logistic regression
+$q\_2 = \dfrac{1}{1 + e^{-(z\_2 - z\_1)}} = \sigma(z\_2 - z\_1)$, with $\mathbf{w} = \mathbf{w}\_2 - \mathbf{w}\_1$
+
+</div>
+
+
+</div>
+
+
+Notes:
+The exponential makes every score positive, the division normalises; the
+largest score gets the largest probability, hence "soft" maximum. Because a
+common shift of all scores cancels, one weight vector can be fixed at 0 — for
+$K = 2$ (class 2 = fraud) this leaves logistic regression with
+$\mathbf{w} = \mathbf{w}\_2 - \mathbf{w}\_1$. The log-odds of class $k$ against
+class $j$ are $\ln(q\_k/q\_j) = z\_k - z\_j$, linear in $\mathbf{x}$, as in the
+two-class model. Example: scores $\mathbf{z} = (2, 1, 0)$ give
+$\mathbf{q} = (0.665, 0.245, 0.090)$.
+
+--
+
+<!-- .slide: class="smaller" -->
+## Categorical Noise Gives Categorical Cross-Entropy
+
+
+<div class="q">
+
+The label is one of $K$ classes. Which noise model produces it, and which loss follows?
+
+</div>
+
+
+
+<div class="fragment">
+
+**Model.** Given $\mathbf{x}\_i$, the label is a draw from a $K$-sided die with the softmax
+probabilities, independently for every row; write the label one-hot, $y\_{ik} = 1$ for the
+observed class $y\_i$ and 0 otherwise:
+
+$$
+y\_i \mid \mathbf{x}\_i \sim \mathrm{Categorical}(q\_{i1}, \ldots, q\_{iK}),
+\qquad
+P(y\_i \mid \mathbf{x}\_i, \mathbf{W}) = \prod\_{k=1}^{K} q\_{ik}^{\\,y\_{ik}} = q\_{i,y\_i}
+$$
+
+Every factor is $q^0 = 1$ except the observed class: as $h\_i^{y\_i}(1 - h\_i)^{1 - y\_i}$ for two classes.
+
+</div>
+
+
+
+<div class="fragment">
+
+**Loss.** The negative log-likelihood of the $n$ independent rows:
+
+$$
+\begin{aligned}
+L(\mathbf{W}) = -\ln \prod\_{i=1}^{n} P(y\_i \mid \mathbf{x}\_i, \mathbf{W})
+&= -\sum\_{i=1}^{n}\sum\_{k=1}^{K} y\_{ik}\ln q\_{ik}
+= -\sum\_{i=1}^{n} \ln q\_{i,y\_i}
+\end{aligned}
+$$
+
+the **categorical cross-entropy**; for $K = 2$ it is the cross-entropy of the Bernoulli model.
+
+</div>
+
+
+
+<div class="c-insight fragment">
+
+**Gradient: error × feature.** $\partial L/\partial z\_{ik} = q\_{ik} - y\_{ik}$, so
+$\nabla\_{\mathbf{w}\_k} L = -\sum\_i (y\_{ik} - q\_{ik})\\,\mathbf{x}\_i$, as for two classes.
+
+</div>
+
+
+Notes:
+The categorical distribution generalises the Bernoulli: a single draw with
+$K$ outcomes of probabilities $q\_1, \ldots, q\_K$. With the one-hot label
+$P(y \mid \mathbf{q}) = \prod\_k q\_k^{y\_k}$ is the probability of the observed
+class. The negative log-likelihood of one row, $-\sum\_k y\_k \ln q\_k$, is the
+cross-entropy between the one-hot label and $\mathbf{q}$. Only the probability
+of the observed class enters; the others enter through the normalisation of
+the softmax, so raising the observed class's score lowers all others.
+
+For $K = 2$ with $y\_{i2} = y\_i$, $y\_{i1} = 1 - y\_i$, $q\_{i2} = h\_i$,
+$q\_{i1} = 1 - h\_i$, the double sum is
+$-\sum\_i [y\_i \ln h\_i + (1 - y\_i)\ln(1 - h\_i)]$, the loss of Bernoulli Noise
+Gives Cross-Entropy.
+
+Gradient: $-\ln q\_{y} = -z\_y + \ln\sum\_j e^{z\_j}$, so
+$\partial(-\ln q\_{y})/\partial z\_k = -y\_k + q\_k$, the same "prediction minus
+label" as for the sigmoid; the chain rule through $z\_k = \mathbf{w}\_k^{\top}\mathbf{x}$
+multiplies by $\mathbf{x}$. Example: $\mathbf{z} = (2, 1, 0)$ gives
+$\mathbf{q} = (0.665, 0.245, 0.090)$; the loss is $-\ln 0.665 = 0.41$ if class
+1 is observed and $2.41$ if class 3. The model is called multinomial logistic
+regression or softmax regression; a neural network classifier uses the same
+softmax and loss on top of learned features.
+
+--
+
+## From Softmax Regression to a Deep Network
+
+
+<div class="q">
+
+Learn the features $\boldsymbol{\phi}(\mathbf{x}; \boldsymbol{\theta})$, predict the next token: what is the result?
+
+</div>
+
+
+<div class="viz viz-full" data-viz="ml/softmax-network" data-steps="4"></div>
+
+Notes:
+A deep network is softmax regression on learned features; trained on the next
+token of texts, it is a language model. Loss, prior and gradient are those of
+this lecture.
+
+The model: $q(\cdot \mid \mathbf{x}) = \operatorname{softmax}\big(\mathbf{W}^{\top}\boldsymbol{\phi}(\mathbf{x}; \boldsymbol{\theta})\big)$.
+$\boldsymbol{\phi}$ is the basis of Linear Regression by Least Squares, now with
+parameters $\boldsymbol{\theta}$ of its own (the hidden layers), fitted together
+with $\mathbf{W}$. The model is no longer linear in its parameters, so the
+loss is no longer convex; gradient descent finds a local minimum.
+
+Training minimises
+$-\sum\_i \ln q(y\_i \mid \mathbf{x}\_i) + \lambda\big(\lVert\mathbf{W}\rVert^2 + \lVert\boldsymbol{\theta}\rVert^2\big)$:
+categorical cross-entropy plus a Gaussian prior on all weights ("weight
+decay"), the MAP estimate as in the ridge slide. Forward pass: compute
+$\boldsymbol{\phi}$, $\mathbf{z}$, $\mathbf{q}$ and the loss. Backward pass:
+$\partial L/\partial z\_k = q\_k - y\_k$; $\partial L/\partial \mathbf{w}\_k = (q\_k - y\_k)\\,\boldsymbol{\phi} + 2\lambda\mathbf{w}\_k$,
+error × feature as in LMS; $\partial L/\partial \boldsymbol{\phi} = \sum\_k (q\_k - y\_k)\\,\mathbf{w}\_k$
+is passed to the hidden layers by the chain rule (backpropagation).
+
+Language model: a text $t\_1, \ldots, t\_T$ gives $T$ classification problems,
+each predicting $t\_s$ from the preceding tokens; $K$ is the vocabulary, about
+50,000 (GPT-2: 50,257) to over 100,000 tokens (Llama 3: 128,256). The loss
+$-\sum\_s \ln q(t\_s \mid t\_{<s})$ is the negative log-likelihood of the text
+under the chain rule $p(t\_1, \ldots, t\_T) = \prod\_s p(t\_s \mid t\_{<s})$. The
+model is discriminative — it gives $p(\text{next token} \mid \text{context})$ —
+and a text is generated by sampling from it token by token. A high probability
+says that a continuation is typical of the training texts, not that it is
+true. The numbers in the figure are illustrative.
+
+--
+
+<!-- .slide: class="smaller" -->
+## Perplexity
+
+
+<div class="q">
+
+How good is a language model, as a number of choices?
+
+</div>
+
+
+
+<div class="c-definition">
+
+$q(t\_s \mid t\_{<s})$: the predicted probability of the observed token $t\_s$, given the tokens before it, $t\_{<s} = (t\_1, \ldots, t\_{s-1})$.
+
+$$
+\begin{aligned}
+\mathrm{CE} &= -\frac{1}{N}\sum\_{s=1}^{N} \ln q(t\_s \mid t\_{<s}) && \text{cross-entropy per token: the training loss, averaged}
+\\\ \mathrm{PP} &= e^{\mathrm{CE}} = \Big(\prod\_{s=1}^{N} q(t\_s \mid t\_{<s})\Big)^{-1/N} && \text{perplexity}
+\end{aligned}
+$$
+
+With the natural logarithm, CE is measured in **nats** (with $\log\_2$: bits; 1 nat $= 1/\ln 2 \approx 1.44$ bits).
+A uniform guess among $m$ tokens has $\mathrm{CE} = \ln m$ and $\mathrm{PP} = m$: perplexity counts equally likely choices.
+
+</div>
+
+
+<div class="viz viz-xl" data-viz="ml/perplexity-steps" data-steps="4"></div>
+
+Notes:
+Reading: perplexity converts the cross-entropy into a count. A model that
+spreads its probability uniformly over $m$ tokens gives every observed token
+$q = 1/m$, cost $\ln m$, cross-entropy $\ln m$ and perplexity $m$. A model
+with cross-entropy CE is therefore as uncertain, on average, as a uniform
+choice among $e^{\mathrm{CE}}$ tokens. Minimising the training loss minimises
+$\ln \mathrm{PP}$ on the training text; the perplexity that matters is the one
+on held-out text, as the test loss of the runaway slide — on the training text
+it rewards overfitting.
+
+Figure: six tokens with illustrative probabilities 0.20, 0.05, 0.40, 0.10,
+0.50, 0.46; costs 1.61, 3.00, 0.92, 2.30, 0.69, 0.78; CE $= 9.30/6 = 1.55$
+nats; PP $= e^{1.55} = 4.7$. The worst-predicted token ("transfer", $q = 0.05$)
+contributes most: one token with $q \to 0$ makes the perplexity infinite, so a
+language model must never assign probability 0 — the hardening of the runaway
+slide is fatal here. Example with round numbers: probabilities
+$\tfrac12, \tfrac14, \tfrac18$ give CE $= \ln 4$ and PP $= 4$, the geometric
+mean of 2, 4 and 8.
+
+Bounds: $1 \le \mathrm{PP} \le \infty$; the uniform model has $\mathrm{PP} = K$.
+In bits, $\log\_2 \mathrm{PP}$ is the mean number of bits per token an
+arithmetic coder driven by the model needs. Perplexities are comparable only
+for the same tokenisation and the same test text: a model with a larger
+vocabulary predicts fewer, longer tokens.
+
+--
+
+## Takeaway
+
+
+<div class="takeaway">
+
+Logistic regression is probabilistic linear regression with Bernoulli noise: linear log-odds,
+cross-entropy as the negative log-likelihood, error × feature as the gradient.
+It **keeps the peak** — which runs away on separable data; a Gaussian prior
+stops it. With $K$ classes the sigmoid becomes the **softmax**; on learned
+features $\boldsymbol{\phi}(\mathbf{x}; \boldsymbol{\theta})$ the model is a
+**deep network**, and trained on the next token, a **language model**.
+
+</div>
+
+
+---
+
+<!-- .slide: class="module-slide" -->
+
+# Summary
+
+
+<div class="guiding-question">
+
+**Guiding Question:** Which assumption of this lecture gives which loss, which
+penalty and which model — and what do all of them leave out?
+
+</div>
+
+
+Notes:
+One table of the lecture's models (noise model → loss, prior → penalty,
+prediction), the three conclusions (MLE vs. MAP, regularisers are priors,
+shortcut 3).
+
+--
+
+<!-- .slide: class="smaller" -->
+## Lecture 04 in One Table
+
+
+<div class="q">
+
+Which assumption gives which loss, which penalty, which model?
+
+</div>
+
+
+| model | noise model → loss | prior → penalty | prediction |
+|---|---|---|---|
+| linear regression | Gaussian → squared error | Gaussian → ridge, Laplace → lasso | $\mathbf{w}^{\top}\boldsymbol{\phi}(\mathbf{x})$ |
+| robust regression | Laplace → absolute error | as above | $\mathbf{w}^{\top}\boldsymbol{\phi}(\mathbf{x})$ |
+| logistic regression | Bernoulli → cross-entropy | Gaussian → ridge | $\sigma(\mathbf{w}^{\top}\mathbf{x})$ |
+| softmax regression | categorical → categorical cross-entropy | Gaussian → ridge | $\operatorname{softmax}(\mathbf{W}^{\top}\mathbf{x})$ |
+| deep network, language model | categorical → next-token cross-entropy | Gaussian → weight decay | $\operatorname{softmax}(\mathbf{W}^{\top}\boldsymbol{\phi}(\mathbf{x}; \boldsymbol{\theta}))$ |
+
+
+<div class="fragment c-insight">
+
+Every loss of this lecture is a negative log-likelihood, every penalty a
+negative log-prior, and every fit a peak: the MLE without a prior, the MAP
+estimate with one.
+
+</div>
+
+
+Notes:
+The table reads left to right as the lecture's argument: choose a noise model
+for $y$ given $\mathbf{x}$, and its negative log-likelihood is the loss;
+choose a prior for the weights, and its negative log-density is the penalty;
+minimising their sum is the MAP estimate, the posterior's peak
+(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>). The prediction column shows that
+the models differ in the link from scores to $y$ (identity, sigmoid,
+softmax) and in whether the features are fixed ($\boldsymbol{\phi}(\mathbf{x})$,
+chosen before fitting) or learned ($\boldsymbol{\phi}(\mathbf{x}; \boldsymbol{\theta})$).
+
+What the table leaves out: the spread of the posterior (every row keeps a
+single point), and $p(\mathbf{x})$ (every row is discriminative). Losses
+that are not likelihoods follow in
+<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
+
+--
+
+<!-- .slide: class="smaller" -->
+## MLE vs. MAP, Regularisers, Shortcut 3
+
+
+<div class="grid-3">
+
+
+<div class="card">
+
+### MLE vs. MAP
+- **MLE:** peak of $p(D \mid \mathbf{w})$, the loss alone
+- **MAP:** peak of $p(\mathbf{w} \mid D)$, loss + penalty
+- the MLE can fail: few rows, separable data; the MAP stays finite
+- both are one point: the spread of $p(\mathbf{w} \mid D)$ is not used
+
+</div>
+
+
+<div class="card">
+
+### Regularisers are priors
+- Gaussian prior → **ridge**, $\lambda\lVert\mathbf{w}\rVert\_2^2$: every weight shrinks
+- Laplace prior → **lasso**, $\lambda\lVert\mathbf{w}\rVert\_1$: small weights become 0
+- strong with few or noisy data, weak with many
+- the same penalty for linear, logistic and deep models (weight decay)
+
+</div>
+
+
+<div class="card">
+
+### Shortcut 3: only $p(y \mid \mathbf{x})$
+- **discriminative**: $p(\mathbf{x})$ is never modelled
+- no warning for unusual inputs; a missing field must be filled in
+- gained: no assumptions about the features; every parameter serves the decision
 
 </div>
 
@@ -3150,12 +3859,20 @@ $\mathbf{x}$, none of $\mathbf{x}$.
 <div class="c-note">
 
 <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> took the other route: model the joint $p(\mathbf{x}, y)$ and
-condition — **generative**. Generative vs. Discriminative Models compares the two.
+condition — **generative**.
 
 </div>
 
 
 Notes:
+MLE and MAP: both keep a single point of the posterior
+(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>); MAP with a flat prior is the MLE.
+The penalty weight is $\lambda = \sigma^2/\tau^2$ for linear regression and
+$1/2\tau^2$ for logistic regression; as the data grow, the loss term grows
+with $n$ and the penalty does not, so MAP approaches MLE. The lasso's
+penalty comes from the Laplace prior
+(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>).
+
 A discriminative model specifies $p(y \mid \mathbf{x})$ and nothing about
 $p(\mathbf{x})$. Consequences: an input unlike any training example still
 receives a score, with no indication that it is unusual — the classification
@@ -3168,493 +3885,8 @@ on each other, which is where a generative model with many features makes most
 of its modelling errors; and all parameters are fitted to the conditional
 likelihood, the quantity a decision uses. Given enough data, discriminative
 classifiers usually reach lower error than generative ones whose input model is
-misspecified (<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>). The roadmap names this shortcut "only
+misspecified (Ng and Jordan, 2002). The roadmap names this shortcut "only
 what you need".
-
---
-
-## Mini-Exercise
-
-Your fraud model scores **0.97** for a transfer 50 times larger than any in its
-training data.
-
-
-<div class="q">
-
-Should you trust the 0.97 — and could the model itself warn you?
-
-</div>
-
-
-
-<div class="fragment">
-
-Not blindly: the linear log-odds simply **extrapolate**, like the line at the
-villa. And no — the model has **no $p(\mathbf{x})$**, so nothing in it can see
-that the amount is unusual. That needs a model of $\mathbf{x}$ or a separate
-check.
-
-</div>
-
-
-Notes:
-The 0.97 should not be taken at face value. The log-odds are linear in the
-amount, so a transfer 50 times larger than any seen pushes the score towards 0
-or 1 by extrapolation, not by evidence; no training data supports the shape of
-the model in that region. The model cannot warn: detecting an unusual input
-needs a model of $p(\mathbf{x})$ — a density estimate, a range check on the
-inputs, or a generative classifier. The uncertainty involved is epistemic
-(<a href="/courses/probabilistic-machine-learning/lecture/l01-introduction/">Lecture 01</a>): it comes from missing data in this region of input
-space, and training examples with similar amounts would reduce it.
-
---
-
-## Takeaway
-
-
-<div class="takeaway">
-
-Logistic regression is probabilistic linear regression with Bernoulli noise: linear log-odds,
-cross-entropy as the negative log-likelihood, error × feature as the gradient.
-It **keeps the peak** — which runs away on separable data — and **models only
-$p(y \mid \mathbf{x})$**: it never learns what a normal transaction looks like.
-
-</div>
-
-
----
-
-<!-- .slide: class="module-slide" -->
-
-# Generative vs. Discriminative Models
-
-
-<div class="guiding-question">
-
-**Guiding Question:** Naive Bayes and logistic regression see the same fraud
-table. Which would you trust with 50 labelled frauds — and which with 50,000?
-
-</div>
-
-
---
-
-## Naive Bayes, Read in Log-Odds
-
-From <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>: the log posterior odds are
-the log prior odds plus one log likelihood ratio per flag — and each flag
-contributes **one of two numbers**, depending on yes or no.
-
-| flag $x\_j$ | $\theta\_{j1} = P(\text{yes} \mid \text{fraud})$ | $\theta\_{j0} = P(\text{yes} \mid \text{honest})$ | adds if **yes**: $\log\frac{\theta\_{j1}}{\theta\_{j0}}$ | adds if **no**: $\log\frac{1-\theta\_{j1}}{1-\theta\_{j0}}$ |
-|---|---|---|---|---|
-| new device | 0.6 | 0.1 | $\log 6 = 1.79$ | $\log 0.44 = -0.81$ |
-| foreign IP | 0.7 | 0.05 | $\log 14 = 2.64$ | $\log 0.32 = -1.15$ |
-| at night | 0.5 | 0.2 | $\log 2.5 = 0.92$ | $\log 0.63 = -0.47$ |
-
-
-<div class="q">
-
-Two numbers per flag, chosen by $x\_j \in \lbrace 0, 1 \rbrace$. Can that be
-written as a straight line in $x\_j$?
-
-</div>
-
-
-Notes:
-The shares are those of "Counts to Shares"
-(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>); the crypto-exchange
-flag is left out here because its fraud share 0 has no logarithm (it needs
-smoothing first). The prior odds are $1/999$, log $-6.91$.
-
-A "no" is evidence too: an honest transaction lacks a new device in 90% of
-cases, a fraud only in 40%, so a missing new device lowers the log-odds by
-0.81. L03 multiplied the likelihood ratios of the observed flags; written for
-both values of every flag, the log posterior odds are
-$\log\frac{\pi}{1-\pi} + \sum\_j \log\frac{p(x\_j \mid \text{fraud})}{p(x\_j \mid \text{honest})}$,
-where each term takes the yes value or the no value of its row.
-
---
-
-## One Flag as a Line in $x\_j$
-
-For $x\_j \in \lbrace 0, 1 \rbrace$, "the yes value if $x\_j = 1$, the no value if
-$x\_j = 0$" is
-
-$$
-(1 - x\_j)\\,\log\frac{1-\theta\_{j1}}{1-\theta\_{j0}} + x\_j\\,\log\frac{\theta\_{j1}}{\theta\_{j0}}
-\\;=\\;
-\underbrace{\log\frac{1-\theta\_{j1}}{1-\theta\_{j0}}}\_{a\_j:\ \text{value at no}}
-\\;+\\; x\_j\\,\underbrace{\Big(\log\frac{\theta\_{j1}}{\theta\_{j0}} - \log\frac{1-\theta\_{j1}}{1-\theta\_{j0}}\Big)}\_{w\_j:\ \text{jump from no to yes}}
-$$
-
-
-<div class="fragment c-example">
-
-New device: $a = -0.81$, $w = 1.79 - (-0.81) = 2.60$. Switching the flag from
-no to yes adds 2.60 to the log-odds — more than $\log 6$, because it also
-removes the evidence of the "no".
-
-</div>
-
-
-Notes:
-Check at both values: $x\_j = 0$ gives $a\_j$, the no value; $x\_j = 1$ gives
-$a\_j + w\_j$, the yes value. A function on two points is always a straight line
-through them, so nothing is approximated here. Weights of the three flags:
-$w\_\text{dev} = 2.603$, $w\_\text{IP} = 2.639 + 1.153 = 3.792$,
-$w\_\text{night} = 0.916 + 0.470 = 1.386$.
-
-The likelihood ratio of observing "yes", $\theta\_{j1}/\theta\_{j0} = 6$, is
-therefore not the factor by which the odds change when the flag switches from
-no to yes; that factor is $e^{w\_j} = 6/0.44 = 13.5$. Only with the "no" factor
-treated as fixed, as L03 did by multiplying the factors of the observed flags,
-does the ratio 6 appear alone.
-
---
-
-## All Flags: The Form of Logistic Regression
-
-Add the flags; the values at "no" join the prior in one constant:
-
-$$
-\log\frac{P(\text{fraud} \mid \mathbf{x})}{P(\text{honest} \mid \mathbf{x})}
-= \underbrace{\log\frac{\pi}{1-\pi} + \sum\_j a\_j}\_{w\_0} + \sum\_j w\_j\\, x\_j
-\quad\Longleftrightarrow\quad
-P(\text{fraud} \mid \mathbf{x}) = \sigma\big(w\_0 + \mathbf{w}^{\top}\mathbf{x}\big)
-$$
-
-
-<div class="fragment c-example">
-
-| $w\_0$ | $w\_\text{dev}$ | $w\_\text{IP}$ | $w\_\text{night}$ | all three yes |
-|---|---|---|---|---|
-| $-9.34$ | 2.60 | 3.79 | 1.39 | $-1.56$ → $\sigma = 17.4\\%$ ✓ |
-
-</div>
-
-
-
-<div class="fragment c-insight">
-
-Logistic regression's form: the **same family**, differing only in **how the
-weights are fitted**.
-
-</div>
-
-
-Notes:
-$w\_0 = -6.91 - 0.81 - 1.15 - 0.47 = -9.34$: the log prior odds plus the three values at "no".
-The sigmoid is the inverse of the log-odds, as in
-<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>. The check reproduces
-the classification of "Classifying One Transaction": odds $210/999$ in L03,
-here $e^{-1.56} = 0.210$, probability $0.210 / 1.210 = 17.4\\%$.
-
-$w\_0$ is not the log prior odds: it is the log-odds of a transaction with all
-three flags at "no", $\sigma(-9.34) \approx 0.009\\%$, below the base rate
-$0.1\\%$ because three "no"s are evidence of honesty. An intercept-only model
-would instead fit the base rate. The same algebra holds for any number of
-yes/no flags and, with one indicator per value, for categorical attributes;
-for Gaussian attributes with a shared covariance it gives the linear boundary
-of <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>.
-
---
-
-## Two Ways to a Classifier
-
-| | naive Bayes — generative | logistic regression — discriminative |
-|---|---|---|
-| models | $P(y)$ and $p(x \mid y)$ | $P(y \mid x)$ only |
-| weights | each $w\_j$ from its own flag's counts | all weights jointly |
-| fitted by | counting (joint likelihood) | iterative optimisation (conditional likelihood) |
-| correlated flags | counted twice | joint fit can share the credit |
-| a missing field | drop its factor | needs a value |
-| an unusual $x$ | low $p(x)$: can be flagged | still a confident score |
-| a new base rate | change $P(y)$ | refit or correct the intercept |
-| drops | dependences between attributes | everything about $x$ |
-
-Notes:
-Weights: in naive Bayes $w\_j$ depends only on the counts of flag $j$ (the
-two shares $\theta\_{j1}$, $\theta\_{j0}$); in logistic regression every weight
-is chosen together with all others to maximise
-$\sum\_i \log P(y\_i \mid \mathbf{x}\_i)$. Correlated flags: new device and
-foreign IP arrive together in an account take-over. Naive Bayes adds both
-full weights, 2.60 + 3.79; a joint fit can lower one of them because the
-other already explains the frauds. This avoids the double counting but does
-not guarantee stable or interpretable individual weights: with strongly
-collinear flags the split between them is poorly determined (the near-valley
-of "When $\mathbf{X}^{\top}\mathbf{X}$ Cannot Be Inverted").
-
-Fitting: naive Bayes maximises the joint likelihood
-$\prod\_i P(y\_i)\\,p(\mathbf{x}\_i \mid y\_i)$, whose maximiser is a set of relative
-frequencies; logistic regression maximises the conditional likelihood
-$\prod\_i P(y\_i \mid \mathbf{x}\_i)$, which has no closed-form maximiser. Missing
-field: in a product of per-attribute factors the missing factor sums to 1 over
-its values and drops out — assuming that the fact of being missing carries no
-information about the class (a logging failure, not a fraudster hiding the IP). Unusual $\mathbf{x}$: naive Bayes yields
-$p(\mathbf{x}) = \sum\_y P(y)\\,p(\mathbf{x} \mid y)$, so a low value flags an
-input unlike the training data — judged under the independence assumption,
-which can misjudge how unusual a combination is.
-
-New base rate: in naive Bayes only $P(y)$ changes. In logistic regression the
-base rate is part of $w\_0$; a change of prior odds from $o$ to $o'$ shifts $w\_0$
-by $\log(o'/o)$, valid if $p(\mathbf{x} \mid y)$ is unchanged. Last row: each
-model is characterised by what it leaves out.
-
---
-
-## Few Data, Many Data
-
-
-<div class="q">
-
-Same family, two fitting rules: which wins with 50 transactions, which with 2,500?
-
-</div>
-
-
-<div class="viz viz-lg" data-viz="ml/learning-curves" data-steps="2"></div>
-
-
-<div class="fragment c-note">
-
-Simulation, IP copies device. Naive Bayes: one flag per weight — fast, but the
-double counting stays. Logistic regression: all weights jointly — slower, ends lower.
-
-</div>
-
-
-Notes:
-How the curves were made (a simulation, not a real dataset): 30% fraud; five
-yes/no flags with $P(\text{yes} \mid \text{fraud}) = 0.6, 0.7, 0.5, 0.4, 0.3$
-and $P(\text{yes} \mid \text{honest}) = 0.1, 0.05, 0.2, 0.3, 0.25$; the
-foreign-IP flag copies the new-device flag in 80% of transactions, and a sixth
-flag is the new-device flag logged by a second system, agreeing in 90%. The
-independence assumption of naive Bayes is therefore wrong for three of the six
-flags. For each training size from 10 to 2,560, 300 training sets were drawn;
-naive Bayes was fitted by counting with +1 smoothing, logistic regression by
-maximum likelihood with a weak Gaussian prior (scikit-learn, C = 10); each
-point is the average test error on 200,000 fresh transactions.
-
-Reading: with 10 transactions naive Bayes errs on 20.9%, logistic regression
-on 26.1%; the curves cross near 240; at 2,560 naive Bayes levels off at
-18.1%, logistic regression at 17.7%. Naive Bayes has little to estimate per
-weight (two shares from one flag), so its error falls fast, but its
-assumption is a bias that no amount of data removes: device evidence is
-counted up to three times. Logistic regression estimates the weights jointly,
-which needs more data (high variance with few rows), but it can learn that
-the copied flags carry no extra evidence.
-
-The pattern matches Ng & Jordan (NIPS 2002): naive Bayes approaches its
-asymptotic error with a number of examples logarithmic in the number of
-attributes, logistic regression needs a number linear in it, and the
-asymptotic error of logistic regression is not higher. The size of the gap and
-the crossing point depend on how wrong the independence assumption is; with
-truly independent flags naive Bayes would not lose in the limit. The
-independence assumption is an inductive bias — a restriction of the model —
-not a prior in the Bayesian sense, though it plays a similar role: it
-substitutes for data when roughly right and limits the error when wrong.
-
---
-
-## Mini-Exercise
-
-Our three-flag transaction arrives **without the IP field** — the logging
-failed.
-
-
-<div class="q">
-
-What does naive Bayes do with it — and what does logistic regression do?
-
-</div>
-
-
-
-<div class="fragment">
-
-**Naive Bayes** drops the factor: odds $6 \cdot 2.5 : 999$ — about **1.5%**.
-Plugging $x\_{\text{IP}} = 0$ into the line would claim "domestic IP observed":
-0.5%. **Logistic regression** has only the line — it needs *some* value, or a
-second model without the field.
-
-</div>
-
-
-Notes:
-Naive Bayes marginalises the missing attribute: for each class,
-$\sum\_v p(x\_{\text{IP}} = v \mid y) = 1$, so the IP factor disappears and the
-likelihood ratios 6 (new device) and 2.5 (night) remain. Odds
-$\frac{1}{999} \cdot 6 \cdot 2.5 = 15/999$, probability $15/1014 \approx 1.5\\%$.
-With a foreign IP the odds were $210/999$, i.e. 17.4%; with a domestic IP the
-ratio is $0.3/0.95 \approx 0.32$ and the probability about 0.5%. The 1.5% is the
-average of the two cases, weighted by how likely each IP value is given the
-other flags: the missing value is accounted for, not guessed.
-
-Absent and observed "no" are different evidence. In the linear form,
-$x\_{\text{IP}} = 0$ keeps the IP's "no" value $a\_\text{IP} = -1.15$ inside
-$w\_0$: log-odds $-9.34 + 2.60 + 1.39 = -5.35$, probability 0.47%, a third of
-the correct 1.5%. Naive Bayes can remove the IP term entirely, $a\_\text{IP}$
-included, because its $w\_0$ is a sum of per-flag pieces; this assumes the
-logging failure says nothing about fraud.
-
-Logistic regression has a weight for $x\_{\text{IP}}$ but no distribution for it.
-It needs an imputed value, which commits to a guess, or a second model trained
-without the field.
-
---
-
-## Takeaway
-
-
-<div class="takeaway">
-
-Naive Bayes and logistic regression draw **the same kind of line**; they differ
-in what they model. The generative model pays with assumptions about $x$ and
-gets answers about $x$; the discriminative one pays with data.
-
-</div>
-
-
-| lecture | shortcut | what is dropped |
-|---|---|---|
-| <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> | keep the peak | how sure we are |
-| <a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a> | assume it apart | every dependence between attributes |
-| <a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a> | only $p(y \mid x)$ | every question about $x$ |
-
-Naive Bayes is a graph with one hub. **<a href="/courses/probabilistic-machine-learning/lecture/l05-bayesian-networks/">Lecture 05</a>** draws the others — and
-keeps exactly the dependences we claim.
-
-Notes:
-The table lists the three shortcuts from the full Bayesian treatment so far.
-Keep the peak replaces the posterior over parameters by its maximum; assume it
-apart replaces the joint distribution of the attributes by a product of
-per-attribute factors; only $p(y \mid x)$ replaces the joint $p(x, y)$ by the
-conditional. Naive Bayes is the simplest directed graphical model: a class node
-with an arrow to each attribute and no arrows between attributes. Graphical
-models (<a href="/courses/probabilistic-machine-learning/lecture/l05-bayesian-networks/">Lecture 05</a>) allow any chosen set of arrows, so each independence
-assumption becomes an explicit statement about specific variables rather than a
-blanket assumption over all attribute pairs.
-
----
-
-## Every Loss So Far Is a Likelihood
-
-So far — <a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a> meets losses that are not.
-
-| you minimised | it is $-\log$ of | the fit is |
-|---|---|---|
-| squared error | Gaussian noise around $\mathbf{w}^{\top}\mathbf{x}$ | the peak (MLE) |
-| cross-entropy | Bernoulli labels with bias $\sigma(\mathbf{w}^{\top}\mathbf{x})$ | the peak (MLE) |
-| $+ \lambda \lVert \mathbf{w} \rVert^2$ | a Gaussian prior on $\mathbf{w}$ | with the loss: the posterior mode (MAP) |
-| $+ \lambda \lVert \mathbf{w} \rVert\_1$ | a Laplace prior on $\mathbf{w}$ | with the loss: the posterior mode (MAP) |
-
-
-<div class="grid-2">
-
-
-<div class="card">
-
-### Dropped: the spread
-how sure we are about $\mathbf{w}$ — **<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>** keeps it
-
-</div>
-
-
-<div class="card">
-
-### Dropped: a model of the inputs
-$p(\mathbf{x})$, what a normal input looks like — naive Bayes
-(<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>) has one
-
-</div>
-
-
-</div>
-
-
-Notes:
-Each row identifies an objective with a probability model. Minimising squared
-error maximises a Gaussian likelihood of fixed variance; minimising
-cross-entropy maximises a Bernoulli likelihood. A penalty is a negative
-log-prior: $\lambda\lVert\mathbf{w}\rVert^2$ is, up to a constant, $-\log$ of a
-Gaussian prior $\mathcal{N}(0, \tau^2\mathbf{I})$, with
-$\lambda = \sigma^2/\tau^2$ in regression, and $\lambda\lVert\mathbf{w}\rVert\_1$
-is $-\log$ of a Laplace prior. Loss plus penalty is then
-$-\log p(D \mid \mathbf{w}) - \log p(\mathbf{w}) = -\log p(\mathbf{w} \mid D) + \text{const}$,
-so its minimiser is the mode of the posterior, the MAP estimate of
-<a href="/courses/probabilistic-machine-learning/lecture/l03-naive-bayes/">Lecture 03</a>. In every row the result is a single
-point.
-
-"So far" is literal. Not every loss is a negative log-likelihood: the hinge
-loss of support vector machines is not $-\log p(y \mid \mathbf{x})$ of any
-model, because $e^{-\text{loss}}$ summed over the two labels depends on the
-score and cannot be normalised without changing the minimiser. Minimising such a
-loss directly, with no probability model behind it, is the shortcut of
-<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>.
-
-The two cards are two different omissions. The spread is uncertainty about
-the parameters: it is what widens the band at the villa from ±31 k€ to
-±153 k€, and <a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a> keeps it.
-A model of the inputs is a different thing: $p(\mathbf{x})$ is what would flag
-a transfer unlike any seen, and only a generative model has it. A Bayesian
-logistic regression keeps the spread and still has no $p(\mathbf{x})$; naive
-Bayes fitted by counting has $p(\mathbf{x})$ and no spread.
-
---
-
-## Joint or Conditional
-
-
-<div class="q">
-
-For the same transaction, what does naive Bayes fit, what does logistic
-regression fit — and what does each discard?
-
-</div>
-
-
-
-<div class="fragment">
-
-- **Naive Bayes** fits the joint: $P(y)$ and one $p(x\_j \mid y)$ per
-  attribute. It discards the **dependences between the attributes**.
-- **Logistic regression** fits only $P(y \mid \mathbf{x})$: one weight per
-  attribute. It discards **every question about $\mathbf{x}$** — and needs no
-  independence assumption.
-
-</div>
-
-
-
-<div class="fragment c-important">
-
-**Next, <a href="/courses/probabilistic-machine-learning/lecture/l05-bayesian-networks/">L05</a>:** naive Bayes is one
-assumption about the joint. A graph states such independence assumptions
-explicitly — and allows weaker ones than "all attributes independent given
-the class".
-
-</div>
-
-
-Notes:
-Answer to the retrieval prompt. Both models produce $P(\text{fraud} \mid \mathbf{x})$
-with log-odds linear in the binary attributes
-(<a href="/courses/probabilistic-machine-learning/lecture/l04-linear-models/">Lecture 04</a>). Naive Bayes reaches
-it through the joint $p(\mathbf{x}, y) = P(y) \prod\_j p(x\_j \mid y)$: it fits a
-class prior and one share per attribute and class, by counting, and the
-product is exact only if the attributes are independent given the class.
-Correlated attributes are counted twice. Logistic regression fits the weights
-of $P(y \mid \mathbf{x})$ directly by maximum likelihood; correlated
-attributes share their weight, but the model cannot say how typical a
-transaction is, fill in a missing field or generate one.
-
-The handoff: this lecture compared modelling the joint with modelling only the
-conditional. <a href="/courses/probabilistic-machine-learning/lecture/l05-bayesian-networks/">Lecture 05</a> returns to the joint and makes
-its independence assumptions explicit as a directed graph; naive Bayes is the
-graph with one arrow from the class to each attribute and none between the
-attributes. The outlooks of the previous slide — keeping the spread
-(<a href="/courses/probabilistic-machine-learning/lecture/l07-probabilistic-algorithms/">Lecture 07</a>) and losses that are not likelihoods
-(<a href="/courses/probabilistic-machine-learning/lecture/l06-evaluation-and-risk/">Lecture 06</a>) — come later.
 
 
 ---
